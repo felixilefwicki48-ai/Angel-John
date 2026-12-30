@@ -21,12 +21,13 @@ button.rot{background:var(--pose);color:#fff}
 button.gelb{background:var(--schilf);color:#2b2206}
 h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-height:1.08;margin:0}
 [hidden]{display:none!important}
+#see{position:absolute;inset:0;touch-action:none;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Blick auf den See"></canvas>
+<div id="see"><canvas id="c" aria-label="Blick auf den See"></canvas></div>
 
 <style>
 #hud{position:absolute;inset:0;pointer-events:none}
@@ -42,7 +43,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #links button.alarm{background:var(--pose);animation:puls .5s infinite alternate}
 @keyframes puls{to{transform:scale(1.07)}}
 #rolle{position:absolute;left:14px;bottom:12px;width:158px;display:flex;flex-direction:column;align-items:center;gap:4px}
-#dial{width:150px;height:150px;touch-action:none;cursor:grab}
+#dialW{position:relative;width:150px;height:150px;touch-action:none;cursor:grab;pointer-events:auto;border-radius:50%;overflow:hidden}#dial{display:block;width:100%;height:100%}
 #rolle label{font-size:14px;font-weight:800;text-shadow:0 1px 4px #000a;width:100%;text-align:center}
 #bremse{width:100%;height:34px;margin:0;accent-color:var(--pose);touch-action:none}
 #mitte{position:absolute;left:30%;bottom:22px;transform:translateX(-50%)}
@@ -54,15 +55,17 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #helfer{width:232px}#h2{font:400 21px/1.1 "Lilita One",sans-serif;color:var(--schilf)}#helfer p#h1,#helfer p#tl{color:var(--matt);margin:4px 0 0}#sicht{display:block;width:100%;height:96px;border-radius:9px;margin:6px 0}
 #tempo{position:relative;height:16px;border-radius:8px;background:#ffffff2b;margin-top:8px;overflow:hidden}#tempo i{position:absolute;top:0;bottom:0;background:#5fbf72}#tempo b{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #0f3438;transition:left .12s}
 #pfeil{position:absolute;left:50%;top:32%;transform:translateX(-50%);font:800 92px/1 system-ui,sans-serif;color:var(--schilf);text-shadow:0 3px 12px #000a}
+#tock{position:absolute;left:50%;top:36%;font:400 clamp(64px,13vw,120px)/1 "Lilita One",sans-serif;color:var(--pose);-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 16px #0009;transform:translate(-50%,-50%) rotate(-5deg);visibility:hidden}#tock.an{visibility:visible;animation:tock 1.1s both}
+@keyframes tock{0%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1.15)}22%,70%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}}
 #hmenu{position:absolute;right:12px;top:62px;width:270px;background:#0f3438f2;border-radius:16px;padding:10px;display:grid;gap:8px;z-index:3}#hmenu button{text-align:left;line-height:1.2}#hmenu small{display:block;font-weight:500;font-size:13px;opacity:.85}#hmenu [aria-checked=true]{background:var(--schilf);color:#2b2206}
-@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dial{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#toast{top:auto;bottom:226px;max-width:86vw}#pfeil{top:44%}}
-@media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#toast{font-size:14px;line-height:1.3;padding:7px 12px}#helfer{top:84px;font-size:13px;line-height:1.25;width:296px;padding:7px 9px;display:grid;grid-template-columns:minmax(0,1fr) 122px;column-gap:9px}#helfer #h2,#helfer #h3{grid-column:1;margin:0}#helfer.ohne #h2,#helfer.ohne #h3{grid-column:1/-1}#helfer #tl{display:none}#tempo{grid-column:1/-1;height:13px;margin-top:5px}#helfer p#h1{grid-column:1/-1;margin:3px 0 0}#sicht{height:56px;margin:0;grid-column:2;grid-row:1/3}#h2{font-size:18px}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
+@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dialW{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#toast{top:auto;bottom:226px;max-width:86vw}#pfeil{top:44%}#tock{top:53%}}
+@media(max-height:430px){#rolle{width:130px;bottom:6px}#dialW{width:118px;height:118px}#bremse{height:26px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#toast{font-size:14px;line-height:1.3;padding:7px 12px}#helfer{top:84px;font-size:13px;line-height:1.25;width:296px;padding:7px 9px;display:grid;grid-template-columns:minmax(0,1fr) 122px;column-gap:9px}#helfer #h2,#helfer #h3{grid-column:1;margin:0}#helfer.ohne #h2,#helfer.ohne #h3{grid-column:1/-1}#helfer #tl{display:none}#tempo{grid-column:1/-1;height:13px;margin-top:5px}#helfer p#h1{grid-column:1/-1;margin:3px 0 0}#sicht{height:56px;margin:0;grid-column:2;grid-row:1/3}#h2{font-size:18px}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
 </style>
 <div id="hud">
   <div id="info"><span id="uhr" role="button" tabindex="0" aria-label="Datum und Uhrzeit einstellen">05:00</span><small id="tag"></small><small id="geld"></small></div>
   <div id="oben"><button id="hilfeB" aria-pressed="false" aria-expanded="false">Hilfen</button><button id="rucksack">Rucksack</button></div>
   <div id="hmenu" hidden><button data-h="fuehr" role="switch"><b>Köderführung</b><small>Tempo, Tiefe und Bisse ansagen</small></button><button data-h="drill" role="switch"><b>Drill</b><small>Spannung und Rutenhaltung ansagen</small></button><button data-h="koeder" role="switch"><b>Köderwahl</b><small>Tipps zu Fisch, Köder und Montage</small></button><button id="zurSchule" class="gelb">Angelschule öffnen</button></div>
-  <div id="helfer" hidden><p id="h2"></p><p id="h3"></p><canvas id="sicht"></canvas><div id="tempo"><i id="tz"></i><b id="tn"></b></div><p id="tl"></p><p id="h1"></p></div><div id="pfeil" aria-hidden="true"></div>
+  <div id="helfer" hidden><p id="h2"></p><p id="h3"></p><canvas id="sicht"></canvas><div id="tempo"><i id="tz"></i><b id="tn"></b></div><p id="tl"></p><p id="h1"></p></div><div id="pfeil" aria-hidden="true"></div><div id="tock" role="status">Tock!</div>
   <div id="toast" role="status"></div>
   <div id="links">
     <button id="bWechsel" hidden>Andere Rute</button>
@@ -75,11 +78,11 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
   <div id="rolle">
     <label for="bremse" id="bremseL">Bremse</label>
     <input id="bremse" type="range" min="0.2" max="4" step="0.1" value="1.5">
-    <svg id="dial" viewBox="-75 -75 150 150" role="img" aria-label="Rolle: im Kreis kurbeln">
+    <div id="dialW"><svg id="dial" viewBox="-75 -75 150 150" role="img" aria-label="Rolle: im Kreis kurbeln">
       <circle r="72" fill="#0f3438cc"/><circle r="52" fill="none" stroke="#ffffff30" stroke-width="20"/>
       <circle r="27" fill="#d8dedb"/><circle r="20" fill="#8fa19d"/><circle r="5" fill="#33474a"/>
       <g id="kurbel"><rect x="-5" y="-54" width="10" height="56" rx="5" fill="#e9eeec"/><circle cy="-52" r="17" fill="#f2512c"/><circle cy="-52" r="8" fill="#ff8a68"/></g>
-    </svg>
+    </svg></div>
   </div>
 </div>
 
@@ -139,10 +142,10 @@ summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:800}textarea
 #start{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#0b2a2ee0)}
 #start h1{font-size:clamp(44px,9vw,92px)}
 #start h2{font-size:clamp(22px,4vw,36px);color:var(--schilf);margin-top:6px}#start p{max-width:52ch;font-size:17px;margin:10px 0 18px;font-weight:700}
-#start #ver{margin-top:14px;font-size:14px;font-weight:700;color:var(--matt)}#start div{display:flex;gap:10px;flex-wrap:wrap}
+#start #ver{margin-top:14px;font-size:14px;font-weight:700;color:var(--matt)}#start div{display:flex;gap:14px;align-items:center}#start div button{flex:none}#start div small{font-size:14px;line-height:1.3;max-width:300px;color:var(--hell);text-shadow:0 1px 4px #000a}
 #start button{font-size:19px;padding:14px 24px}
 </style>
-<div id="start"><h1>Angel-John</h1><h2>Ein Tag am See</h2><p id="startT">Die Boote liegen still, der Tee dampft. Bau dir eine Montage, such dir einen Platz und warte auf den ersten Biss.</p><div><button class="rot" id="los" disabled>Lädt …</button></div><small id="ver"></small></div>
+<div id="start"><h1>Angel-John</h1><h2>Ein Tag am See</h2><p id="startT">Die Boote liegen still, der Tee dampft. Bau dir eine Montage, such dir einen Platz und warte auf den ersten Biss.</p><div><button class="rot" id="los" disabled>Lädt …</button><small>Schließe ab und zu das Spiel komplett und starte es neu, damit du Updates erhältst.</small></div><small id="ver"></small></div>
 
 <!-- three.js r149, MIT-Lizenz, eingebettet -->
 <script>/**
@@ -249,9 +252,9 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.09';
+let S;const VERSION='1.10';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
-const neu=()=>({v:1,id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},stat:{n:0,tage:1}});
+const neu=()=>({v:1,id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
 /* Fänge mehrerer Geräte: S.buch, S.riesen, S.stat enthalten nur die eigenen. S.fern[Gerät] hält den letzten
@@ -359,6 +362,27 @@ const ton=(f,d=.1,v=.1,typ='sine',f2,del=0)=>{if(!ac||!S.ton)return;const o=ac.c
 const rausch=(f,d,v,q=1)=>{if(!ac||!S.ton)return;const s=ac.createBufferSource(),g=ac.createGain(),b=ac.createBiquadFilter(),t=ac.currentTime;s.buffer=audio.b;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(mast);s.start(t,rnd(2));s.stop(t+d)};
 const platsch=g=>rausch(700+300/g,.25+.25*g,.5*g+.12,.7),klick=()=>ton(1900,.018,.05,'square'),glocke=()=>{ton(2300,.35,.09);ton(3100,.3,.05,'sine',0,.07)},piep=()=>{ton(1250,.13,.1,'square')};
 const vogel=()=>{const f=rnd(2200,4200),n=2+rnd(4)|0;for(let i=0;i<n;i++)ton(f*rnd(.9,1.1),.09,.022,'sine',f*rnd(.8,1.3),i*.13)},frosch=()=>{for(let i=0;i<3;i++)ton(190,.11,.035,'sawtooth',150,i*.17)};
+
+/* ================= TASTSINN =================
+   Android: navigator.vibrate. Das iPhone kennt das nicht, dort tickt nur der Schalter von Safari, und seit iOS 26.5
+   nur, solange ein Finger auf ihm liegt. Darum liegt er unsichtbar über Wasser und Kurbel und wird verschoben.
+   Verfahren nach ios-haptics von tijn (MIT-Lizenz, Copyright (c) 2025 tijn, github.com/tijnjh/ios-haptics) */
+const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const schalter=()=>{const e=document.createElement('input');e.type='checkbox';e.setAttribute('switch','');e.tabIndex=-1;e.addEventListener('click',x=>x.stopPropagation());return e};
+const tastKann=iOS&&schalter().switch===true;
+const tastFlaeche=el=>{const h=document.createElement('div'),e=schalter();h.dataset.tast='';h.setAttribute('aria-hidden','true');h.style.cssText='position:absolute;inset:0;overflow:clip;pointer-events:none;opacity:.01';e.style.cssText='position:absolute;margin:0;top:0;width:400%;height:100%;direction:ltr;pointer-events:auto;touch-action:none';h.append(e);el.append(h);
+ let an=false,seit=0,seite=false,tick=false;const lage=v=>{seite=v;e.style.left=v?'-286%':'-14%'};lage(false);const neuS=()=>{e.removeAttribute('switch');e.setAttribute('switch','')};
+ e.addEventListener('touchstart',x=>{if(!x.isTrusted||x.targetTouches.length!==1)return;neuS();lage(e.checked);an=true;tick=false;seit=performance.now()},{passive:true});
+ const los=x=>{if(x.targetTouches.length)return;if(!an||!tick||x.type==='touchcancel'){if(x.cancelable)x.preventDefault();e.removeAttribute('switch')}an=false;requestAnimationFrame(()=>{e.setAttribute('switch','');lage(e.checked)})};
+ e.addEventListener('touchend',los,{passive:false});e.addEventListener('touchcancel',los,{passive:false});
+ return{weg:()=>h.remove(),get an(){return an},tick(){if(!an)return;const w=230-(performance.now()-seit),f=()=>{if(!an)return;lage(!seite);void e.offsetWidth;tick=true};w>0?setTimeout(f,w):f()}}};
+let tastF=[],tastL=null;
+const tastAuf=()=>{tastF.forEach(f=>f.weg());tastF=[];if(tastL){tastL.remove();tastL=null}if(!S.vib||!tastKann)return;tastF=[tastFlaeche($('see')),tastFlaeche($('dialW'))];
+ tastL=document.createElement('label');tastL.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';tastL.setAttribute('aria-hidden','true');tastL.append(schalter());document.body.append(tastL)};
+// n Stöße. Liegt kein Finger auf, bleibt der Weg für iOS bis 26.4
+const spuer=(n=1)=>{if(!S.vib)return;if(navigator.vibrate){navigator.vibrate(n>1?Array.from({length:n*2-1},(_,i)=>i%2?55:45):28);return}if(!tastF.length)return;for(let i=0;i<n;i++)setTimeout(()=>{const f=tastF.filter(q=>q.an);f.length?f.forEach(q=>q.tick()):tastL?.click()},i*110)};
+const RAUB=['bar','hec','zan'];let tockT;
+const tock=()=>{const e=$('tock');e.classList.remove('an');void e.offsetWidth;e.classList.add('an');clearTimeout(tockT);tockT=setTimeout(()=>e.classList.remove('an'),1100);ton(430,.09,.4,'triangle',250);rausch(700,.05,.35,2)};
 
 /* ================= WELT ================= */
 if(!self.THREE){$('startT').textContent='Die 3D-Bibliothek fehlt. Bitte lade die Seite neu.';throw Error('three fehlt')}
@@ -532,7 +556,7 @@ const rolleBiss=(r,g,dt)=>{ // Welcher Fisch interessiert sich?
  const nib=g.art==='spinn'?(sp==='bar'?.35:0):{tipp:rnd(.8,2),seite:rnd(.5,1.4),heben:rnd(1.2,3),lang:rnd(3,7),run:rnd(.8,2.5),zupf:rnd(.8,1.8),pack:.5,tock:rnd(.6,1.4),zerr:rnd(2,4)}[art];
  const tk=g.art==='spinn'?1.15:{tipp:1.5,seite:1.7,heben:2.4,lang:3,run:3.5,zupf:2,pack:4.5,tock:3,zerr:3.5}[art]*(g.art==='grund'?1.35:1)*(A[g.schnur].gef?.9:1);
  r.biss={sp,cm,kg:gewicht(sp,cm)*rnd(.92,1.1),riese:rs,art,t:0,nib,tk,dir:rnd()<.5?-1:1,pt:0};
- if(g.art==='spinn'&&!r.park){r.ruck=1.2;rausch(200,.08,.4,3);navigator.vibrate?.(40)}};
+ if(g.art==='spinn'&&!r.park){r.ruck=1.2;rausch(200,.08,.4,3)}};
 const posBew=b=>{ // Posenbild je Fischart: ab = nach unten, kipp = Umlegen, zieh = seitlich
  const t=b.t,n=b.nib,s=t-n,tp=(f,a)=>Math.max(0,Math.sin(t*f))**6*a;let ab=0,kipp=0,zieh=0;
  if(s<0)switch(b.art){case'tipp':ab=tp(9,.05);break;case'seite':zieh=t*.08;ab=tp(6,.02);break;case'heben':ab=-.02-.03*(t/n);kipp=t/n*.25;break;case'lang':ab=tp(3.2,.035);zieh=Math.sin(t*1.4)*.05;break;case'zupf':ab=tp(6,.09);break;case'zerr':ab=tp(4,.07);break;default:ab=tp(5,.05)}
@@ -562,7 +586,7 @@ const anhieb=(r,st)=>{const g=arg0(r),b=r.biss;
  if(A[g.schnur].gef)p*=1.06;p*=A[g.rute].s>1?1.05:1;if(b.sp==='hec'&&A[g.rute].K<.9)p*=.8;
  r.biss=null;if(Math.random()<p)haken(r,b);else{sag(da?'Verpasst. Der Haken hat nicht gefasst.':'Zu früh! Er hat nur gezupft.');koederWeg(r);r.bz=rnd(6,14);rausch(500,.1,.2)}};
 const haken=(r,b)=>{r.ohne=0;r.fs=null;r.park0=r.park;r.st='drill';r.fi={...b,st:1,run:1.5,rt:0,lat:rnd(-1,1),cov:0,fest:0,sl:0,zeit:0,F0:Math.pow(b.kg,.7)*F[b.sp].kraft*(b.riese?1.15:1),flucht:0};r.fi.vol=1/(1+b.kg*.24);r.frei=false;r.L=Math.hypot(r.x-r.m.tip.x,r.z-r.m.tip.z)+.2;r.lift=Math.max(r.lift,.35);
- platsch(clamp(b.kg/4,.2,1));ring(r.x,r.z,1);navigator.vibrate?.(80);lehr('drill','Fisch dran! Rute oben halten, kurbeln, wenn er ruht. Flieht er, lass die Bremse arbeiten.',7)};
+ platsch(clamp(b.kg/4,.2,1));ring(r.x,r.z,1);if(!r.park)spuer(3);lehr('drill','Fisch dran! Rute oben halten, kurbeln, wenn er ruht. Flieht er, lass die Bremse arbeiten.',7)};
 
 const drill=(r,g,dt)=>{const f=r.fi,tip=r.m.tip,ro=A[g.rolle],K=A[g.rute].K*(A[g.schnur].gef?1.35:1)*1.15,C=.28+.2*f.kg;f.zeit+=dt;f.rt-=dt;
  let dx=r.x-tip.x,dz=r.z-tip.z,D=Math.hypot(dx,dz)||.01;dx/=D;dz/=D;
@@ -594,7 +618,7 @@ const keschern=()=>{const r=ak(),f=r.fi;if(!f||!f.nah)return;if(!inv('kescher')&
 const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7);
  if(r.st==='flug'){r.ft+=dt/r.fd;if(r.ft>=1){r.st='wasser';r.y=0;r.L=Math.hypot(r.x-tip.x,r.z-tip.z)+.4;r.bz=g.art==='spinn'?0:rnd(3,8);const w=wurfG(g);if(ac&&S.ton)KL.plopp(ac,mast,clamp(w/60));ring(r.x,r.z,clamp(w/25,.35,1));if(g.art!=='spinn'&&w>30)r.bz+=4;r.ks=0;
    if(inRosen(r.x,r.z)&&g.art==='spinn'&&!A[g.kunst].kraut&&Math.random()<.6)haengt(r);
-   lehr(g.art,g.art==='pose'?'Achte auf die Pose. Taucht sie ab oder legt sie sich um: Rute mit einem schnellen Wisch nach oben reißen!':g.art==='grund'?'Achte auf die Rutenspitze. Zuckt sie nur, warte. Zieht sie durch: Anhieb nach oben!':A[g.kunst].typ==='jig'?'Lass den Köder zum Grund sinken. Dann Rute langsam anheben, absinken lassen, kurbeln.':'Kurble unten links im Kreis und führe rechts die Rute. Gleichmäßig, mit kleinen Pausen.',7)}return}
+   if(tastKann&&S.vib&&g.art==='grund'&&S.seen.grund)lehr('vib','Leg einen Finger ruhig aufs Wasser: Dann spürst du, wenn ein Fisch zupft.',6);lehr(g.art,g.art==='pose'?'Achte auf die Pose. Taucht sie ab oder legt sie sich um: Rute mit einem schnellen Wisch nach oben reißen!':g.art==='grund'?'Achte auf die Rutenspitze. Zuckt sie nur, warte. Zieht sie durch: Anhieb nach oben!':A[g.kunst].typ==='jig'?'Lass den Köder zum Grund sinken. Dann Rute langsam anheben, absinken lassen, kurbeln.':'Kurble unten links im Kreis und führe rechts die Rute. Gleichmäßig, mit kleinen Pausen.',7)}return}
  if(r.st==='bereit')return;
  if(r.st==='drill')return drill(r,g,dt);
  let dx=r.x-tip.x,dz=r.z-tip.z,D=Math.hypot(dx,dz)||.01;const d=tiefeAt(r.x,r.z);
@@ -612,10 +636,10 @@ const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7
   if(d-r.y<.08||inRosen(r.x,r.z)){const h=ORTE[S.ort].hang*(l.kraut?.25:1)*(inRosen(r.x,r.z)&&r.y<.4?4:1);if(v>.15&&Math.random()<h*.014*dt*(l.typ==='jig'?1:1.4))return haengt(r)}
  }else if(g.art==='pose'){const zi=Math.min(g.tiefe/100,d);r.y=Math.min(zi,r.y+dt*.5);if(v>.3)r.y=Math.max(.1,r.y-v*dt*.3);const wi=WET[S.wet].w*.03;if(zug<-.05||true){r.x+=Math.sin(S.tag*2.3)*wi*dt;r.z+=Math.cos(S.tag*2.3)*wi*dt;const D2=Math.hypot(r.x-tip.x,r.z-tip.z);if(D2>r.L)r.L=Math.min(D2,r.L+wi*dt)}}
  else r.y=Math.min(d,r.y+dt*1.6);
- const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;
-  if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(r.park){inv('piep')?piep():glocke()}}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(r.park){inv('piep')?piep():glocke()}if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
+ const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(da&&!b.da){b.da=1;if(RAUB.includes(b.sp))tock();if(g.art!=='pose'&&!r.park)spuer(2)}
+  if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(!r.park)spuer();if(r.park){inv('piep')?piep():glocke()}}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(!r.park&&(b.sz=(b.sz||0)+1)%2)spuer();if(r.park){inv('piep')?piep():glocke()}if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
   else if(g.art==='pose'&&r.park&&da&&(b.pt-=dt)<=0){b.pt=.3;inv('piep')?piep():glocke()}
-  else if(g.art==='spinn'&&b.nib&&!b.z2&&da){b.z2=1;r.ruck=1.2;navigator.vibrate?.(40)}
+  else if(g.art==='spinn'&&b.nib&&!b.z2&&da){b.z2=1;r.ruck=1.2}
   if(b.t>b.nib+b.tk){r.biss=null;const selbst=g.art==='spinn'?(b.sp==='hec'?.5:.15):g.art==='grund'?(A[g.blei].fest?.7:.3):.07;if(Math.random()<selbst&&(g.art!=='grund'||b.kg>.3)){sag(g.art==='grund'?'Er hat sich selbst gehakt!':'Eingestiegen!');haken(r,b)}else{koederWeg(r,.7);r.bz=rnd(5,12);if(!r.park||S.h.fuehr)sag('Der Fisch hat losgelassen.')}}
   return}
  r.ohne=(r.ohne||0)+dt;if(S.h.koeder&&r.ohne>80&&!r.park){r.ohne=-60;sag(warteTipp(r),7)}
@@ -627,7 +651,7 @@ const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7
 const haengt=r=>{r.st='haenger';r.biss=null;r.T=.6;sag('Hänger! Mit schnellen Rucken nach oben lösen, oder Schnur kappen.',4.5)};
 
 /* ================= EINGABE ================= */
-const cv=$('c');let ptr=null,laeuft=false,offen=true;
+const cv=$('see');let ptr=null,laeuft=false,offen=true;
 const hist=[];
 cv.addEventListener('pointerdown',e=>{$('hmenu').hidden=true;if(!laeuft||offen||ptr)return;audio();cv.setPointerCapture(e.pointerId);const r=ak();ptr={id:e.pointerId,x:e.clientX,y:e.clientY,l0:r.lift,s0:r.side,b0:blick,gest:null,an:0};hist.length=0;hist.push([e.timeStamp,e.clientX,e.clientY])});
 cv.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id||offen)return;const r=ak(),H=innerHeight,W=innerWidth,dx=e.clientX-ptr.x,dy=e.clientY-ptr.y,n=e.timeStamp;hist.push([n,e.clientX,e.clientY]);while(hist.length>2&&n-hist[0][0]>130)hist.shift();
@@ -642,15 +666,15 @@ const pUp=e=>{if(!ptr||e.pointerId!==ptr.id)return;const r=ak(),p=ptr;ptr=null;i
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',e=>{if(ptr&&e.pointerId===ptr.id){const r=ak();ptr=null;r.lade=0;if(r.st!=='drill')r.ziel=r.zside=0}});
 const loslassen=()=>{ptr=null;kp=null;hist.length=0;const r=ak();if(r){r.lade=0;if(r.st!=='drill')r.ziel=r.zside=0}};
 // Kurbel
-let kw=0,kp=null,ka=0;const dial=$('dial');
+let kw=0,kp=null,ka=0;const dial=$('dialW');
 const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klS+=u;audio();
  if(r.park||r.st==='bereit'||r.st==='flug')return;r.frei=false;const m=A[g.rolle].m*u;if((r.st==='drill'||r.st==='haenger')&&r.T>=g.bremse*.97)return;r.L=Math.max(1,r.L-m)};
 const dw=e=>{const b=dial.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
-dial.addEventListener('pointerdown',e=>{e.preventDefault();dial.setPointerCapture(e.pointerId);kp=e.pointerId;ka=dw(e)});
+dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);kp=e.pointerId;ka=dw(e)});
 dial.addEventListener('pointermove',e=>{if(e.pointerId!==kp||offen)return;const w=dw(e),d=ad(w,ka);ka=w;kurbeln(Math.min(.25,Math.abs(d)/TAU))});
 for(const t of['pointerup','pointercancel'])dial.addEventListener(t,()=>kp=null);
 addEventListener('wheel',e=>{if(!offen&&laeuft)kurbeln(Math.min(.12,Math.abs(e.deltaY)/1200))},{passive:true});
-for(const t of['touchmove','gesturestart'])document.addEventListener(t,e=>{if(!e.target.closest?.('#inh,#tabs,#bremse'))e.preventDefault()},{passive:false});
+for(const t of['touchmove','gesturestart'])document.addEventListener(t,e=>{if(!e.target.closest?.('[data-tast],'+'#inh,#tabs,#bremse'))e.preventDefault()},{passive:false});
 const taste={};addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;taste[e.key]=1;if(e.key==='Escape'&&laeuft)offen?zu():auf('montage')});addEventListener('keyup',e=>delete taste[e.key]);
 $('bremse').addEventListener('input',e=>{arg().bremse=+e.target.value;klick();hud()});
 
@@ -871,7 +895,7 @@ const sl=(id,min,max,st,v,u)=>`<div class="sl"><input type="range" id="${id}" mi
 // Spielstand als Datei. Beim Laden wird jeder Wert geprüft, Unbekanntes fällt weg.
 const zahl=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,tx=(v,n=60)=>typeof v==='string'?v.slice(0,n):'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].includes(obj(j).spiel))j=j.stand;if(obj(j).v!==1||!Array.isArray(j.rigs)||!j.rigs.length)throw Error('kein Spielstand');
- const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,laut:zahl(j.laut,0,100,70),mus:{an:obj(j.mus).an!==false,laut:zahl(obj(j.mus).laut,0,100,50),aus:(Array.isArray(obj(j.mus).aus)?j.mus.aus:[]).filter(k=>Object.hasOwn(KL.stuecke,k))},druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
+ const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,vib:j.vib!==false,laut:zahl(j.laut,0,100,70),mus:{an:obj(j.mus).an!==false,laut:zahl(obj(j.mus).laut,0,100,50),aus:(Array.isArray(obj(j.mus).aus)?j.mus.aus:[]).filter(k=>Object.hasOwn(KL.stuecke,k))},druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
  o.inv={};for(const[k,v]of Object.entries(obj(j.inv)))if(Object.hasOwn(A,k))o.inv[k]=Math.floor(zahl(v,0,9999));if(o.ort==='loch'&&!o.inv.boot)o.ort='steg';
  o.h=j.h?{fuehr:!!j.h.fuehr,drill:!!j.h.drill,koeder:!!j.h.koeder}:{fuehr:!!j.hilfe,drill:!!j.hilfe,koeder:!!j.hilfe};
  const ART={rute:'rute',rolle:'rolle',schnur:'schnur',pose:'pose',vor:'vor',haken:'haken',koeder:'koeder',blei:'blei',kunst:'kunst'};
@@ -881,7 +905,7 @@ const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].inc
  o.id=typeof j.id==='string'&&IDR.test(j.id)?j.id:'';const E=teil({...eigen({stat:obj(j.stat),buch:j.buch,riesen:j.riesen})});o.buch=E.buch;o.riesen=E.riesen;o.stat={n:E.n,tage:E.tage};
  o.fern={};for(const[k,v]of Object.entries(obj(j.fern)).slice(0,20))if(IDR.test(k)&&k!==o.id)o.fern[k]=teil(v);
  o.pf={};for(const k in F)o.pf[k]=zahl(obj(j.pf)[k],.5,2,1);o.futter={};for(const k in ORTE){const v=zahl(obj(j.futter)[k],0,2);if(v)o.futter[k]=v}
- o.seen={};for(const k of['wurf','pose','grund','spinn','drill','hi'])if(obj(j.seen)[k])o.seen[k]=1;return o};
+ o.seen={};for(const k of['wurf','pose','grund','spinn','drill','hi','vib'])if(obj(j.seen)[k])o.seen[k]=1;return o};
 // Neuerer Beitrag je Gerät gewinnt, der eigene bleibt unberührt
 const uebernahme=o=>{const f={...S.fern};let n=0;for(const[k,b]of[[o.id,eigen(o)],...Object.entries(o.fern)]){if(!k||k===S.id)continue;const a=f[k];if(!a||b.n>a.n||b.n===a.n&&b.tage>a.tage){f[k]=b;n++}}return n?f:null};
 // Vor jedem Eingriff in den Spielstand wird der alte gemerkt und lässt sich zurückholen
@@ -941,12 +965,13 @@ markt(){const ta=modal==='tag';kopf(ta?'Feierabend am Fischmarkt':'Fischmarkt','
  if(ta)btn('Nächster Angeltag',naechster,'rot')},
 buch(){kopf('Fangbuch');const GB=gBuch(),GR=gRiesen(),GS=gStat(),n=Object.keys(GB).length,fe=Object.values(S.fern||{}).reduce((a,b)=>a+b.n,0);inh.innerHTML=`<p>Gefangen: ${GS.n}. Angeltage: ${GS.tage}. Entdeckt: ${n} von ${Object.keys(F).length} Arten.${fe?` ${fe===1?'Ein Fisch stammt':fe+' Fische stammen'} von anderen Geräten.`:''}</p><div class="buch">${Object.keys(F).map(k=>{const b=GB[k];return`<div class="${b?'':'leer'}">${fischIMG(k)}<b>${b?F[k].n:'Noch nicht gefangen'}</b><small>${b?`Rekord ${nf(b.cm,1)} cm, ${kg(b.kg)}<br>Köder: ${esc(A[b.k].n)}<br>${ORTE[b.o].n}, ${esc(b.d)} · ${b.n}-mal gefangen`:''}</small></div>`}).join('')}</div><h3>Die Alten im See</h3>${RIESEN.map(r=>`<div class="li"><div><b>${GR[r.id]?r.n+`, ${F[r.sp].n}, ${r.cm} cm`:r.n}</b><small>${GR[r.id]?'Gefangen am '+esc(GR[r.id]):r.tip}</small></div></div>`).join('')}`},
 regeln(){kopf('Regeltafel');inh.innerHTML=`<p>Orientiert an den Vorgaben für Binnengewässer in Mecklenburg-Vorpommern. Zu kleine und geschonte Fische müssen zurück. Die Fischereiaufsicht kontrolliert deine Kühlbox.</p><table><tr><th>Fisch</th><th>Mindestmaß</th><th>Schonzeit</th></tr>${Object.values(F).map(f=>`<tr><td>${f.n}</td><td>${f.mm?f.mm+' cm':'keins'}</td><td>${f.zu?'1.12. bis Ende Feb.':'keine'}</td></tr>`).join('')}</table><p class="leise" style="margin-top:12px">Nur fürs Spiel. An echten Gewässern gelten oft strengere Regeln des Vereins oder Pächters.</p>`},
-ton(){kopf('Ton und Musik');const m=S.mus;inh.innerHTML=`<h3>Musik</h3><div class="chips"><button id="muB" role="switch" aria-checked="${m.an}" aria-pressed="${m.an}">${m.an?'Musik ist an':'Musik ist aus'}</button><button id="muN" ${m.an?'':'disabled'}>Nächstes Stück</button></div>${sl('muL',0,100,5,m.laut,m.laut+' %')}<p id="muJ" class="leise"></p><h3>Welche Stücke sollen laufen?</h3><div class="chips">${Object.entries(KL.stuecke).map(([k,p])=>`<button data-mu="${k}" aria-pressed="${!m.aus.includes(k)}">${p.name}</button>`).join('')}</div><p class="leise">Gelb markierte Stücke wechseln sich ab. Schaltest du eins ein, hörst du es sofort.</p><h3>Geräusche</h3><div class="chips"><button id="tonB" role="switch" aria-checked="${S.ton}" aria-pressed="${S.ton}">${S.ton?'Geräusche sind an':'Geräusche sind aus'}</button></div>${sl('toL',0,100,5,S.laut,S.laut+' %')}<p class="leise">Rolle, Bremse, Bisse, Wasser und Vögel.</p>`;
+ton(){kopf('Ton und Musik');const m=S.mus;inh.innerHTML=`<h3>Musik</h3><div class="chips"><button id="muB" role="switch" aria-checked="${m.an}" aria-pressed="${m.an}">${m.an?'Musik ist an':'Musik ist aus'}</button><button id="muN" ${m.an?'':'disabled'}>Nächstes Stück</button></div>${sl('muL',0,100,5,m.laut,m.laut+' %')}<p id="muJ" class="leise"></p><h3>Welche Stücke sollen laufen?</h3><div class="chips">${Object.entries(KL.stuecke).map(([k,p])=>`<button data-mu="${k}" aria-pressed="${!m.aus.includes(k)}">${p.name}</button>`).join('')}</div><p class="leise">Gelb markierte Stücke wechseln sich ab. Schaltest du eins ein, hörst du es sofort.</p><h3>Geräusche</h3><div class="chips"><button id="tonB" role="switch" aria-checked="${S.ton}" aria-pressed="${S.ton}">${S.ton?'Geräusche sind an':'Geräusche sind aus'}</button></div>${sl('toL',0,100,5,S.laut,S.laut+' %')}<p class="leise">Rolle, Bremse, Bisse, Wasser und Vögel.</p><h3>Vibration</h3>${navigator.vibrate||tastKann?`<div class="chips"><button id="vibB" role="switch" aria-checked="${S.vib}" aria-pressed="${S.vib}">${S.vib?'Vibration ist an':'Vibration ist aus'}</button></div><p class="leise">${tastKann?'Auf dem iPhone spürst du den Biss nur, solange ein Finger auf dem Wasser oder der Kurbel liegt.':'Bisse beim Grund- und Spinnfischen spürst du in der Hand.'}</p>`:'<p class="leise">Dieses Gerät kann im Browser nicht vibrieren.</p>'}`;
  $('muL').setAttribute('aria-label','Lautstärke Musik');$('toL').setAttribute('aria-label','Lautstärke Geräusche');
  const jetzt=()=>{const e=$('muJ');if(e)e.textContent=!m.an?'':mu?'Es läuft: '+KL.stuecke[mu.k].name:'Gleich geht es weiter.'};jetzt();
  $('muB').onclick=()=>{audio();m.an=!m.an;pegel();if(m.an)muStart(muWahl());else muStopp();save();mal()};
  $('muN').onclick=()=>{audio();muStart(muWahl());jetzt()};
  inh.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{audio();const k=b.dataset.mu,i=m.aus.indexOf(k);if(i>=0){m.aus.splice(i,1);if(m.an)muStart(k)}else{if(m.aus.length>=Object.keys(KL.stuecke).length-1)return sag('Ein Stück muss übrig bleiben. Ganz ausschalten kannst du die Musik oben.');m.aus.push(k);if(mu?.k===k&&m.an)muStart(muWahl())}save();mal()});
+ if($('vibB'))$('vibB').onclick=()=>{S.vib=!S.vib;save();tastAuf();mal()};
  $('tonB').onclick=()=>{audio();S.ton=!S.ton;pegel();save();mal()};
  for(const[i,f]of[['muL',v=>m.laut=v],['toL',v=>S.laut=v]]){const e=$(i);e.oninput=()=>{f(+e.value);e.nextElementSibling.textContent=e.value+' %';pegel()};e.onchange=save}},
 mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> seitlich wischen. <b>Auswerfen:</b> Finger nach unten ziehen, dann schnell nach oben wischen. Schwung und Richtung zählen.</p><p><b>Kurbeln:</b> mit links unten im Kreis drehen. <b>Rute führen:</b> mit rechts auf dem Wasser ziehen, hoch, runter, seitlich. <b>Anhieb:</b> schneller Wisch nach oben.</p><p><b>Drill:</b> Rute hoch halten und gegen die Fluchtrichtung drücken. Kurbeln, wenn der Fisch ruht. Die Bremse muss Schnur geben, bevor sie reißt.</p><p class="leise">Angel-John, Version ${VERSION}</p><h3>Spielstand</h3><p>Dein Fortschritt liegt nur in diesem Browser. Sichere ihn ab und zu als Datei. Beim Laden auf einem anderen Gerät kannst du nur die Fänge übernehmen oder alles ersetzen.</p><div class="chips"><button id="xAus" class="gelb">Als JSON sichern</button><button id="xEin">JSON laden</button><button id="cNeu">Neues Spiel</button></div><input id="xDatei" type="file" accept=".json,application/json" hidden aria-label="Spielstand-Datei"><div id="xInfo"></div>${(v=>v?`<div class="li"><div><b>Letzte Änderung rückgängig</b><small>Stand vom ${new Date(v.t).toLocaleString('de-DE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} Uhr mit ${eur(zahl(v.s.geld,0,1e7))}</small></div><button id="xZur">Zurückholen</button></div>`:'')(gemerkt())}<details><summary>Übertragen per Textcode</summary><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="chips" style="margin-top:10px"><button id="cAus">Code erzeugen</button><button id="cEin">Code laden</button></div></details>`;
@@ -1046,7 +1071,7 @@ const schritt=dt=>{uT.value+=dt;
  wasser.visible=vorn.visible=false;ruten.forEach(q=>q.m.g.visible=false);welt.scale.y=-1;ren.clippingPlanes=kl;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);ren.clippingPlanes=keine;welt.scale.y=1;wasser.visible=vorn.visible=true;ruten.forEach(q=>q.m.g.visible=true);ren.render(scene,cam)};
 
 /* ================= START ================= */
-syncRuten();setOrt();groesse();messen();jahr();tagLicht();setB();hud();
+syncRuten();setOrt();groesse();messen();tastAuf();jahr();tagLicht();setB();hud();
 $('ver').textContent='Version '+VERSION;$('hud').hidden=true;$('los').disabled=false;$('los').textContent=hatte?'Weiter angeln':'An den See';
 $('los').onclick=()=>{audio();$('start').remove();$('hud').hidden=false;S.h={fuehr:true,drill:true,koeder:true};laeuft=true;offen=false;hud();if(hatte)setTimeout(()=>lehr('hi','Alle Hilfen sind an. Oben unter „Hilfen“ kannst du sie einzeln ausschalten.',6),900);if(!hatte)setTimeout(()=>lehr('wurf','Finger auf dem Wasser nach unten ziehen, dann schnell nach oben wischen: So wirfst du aus.',8),700)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();ac?.suspend?.()}else{lz=performance.now();if(laeuft)ac?.resume?.()}});
