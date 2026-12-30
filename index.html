@@ -32,7 +32,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button,#hud input,#dial{pointer-events:auto}
 #info{position:absolute;left:12px;top:10px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 4px #0009;font-weight:800}
-#uhr{font:400 28px/1 "Lilita One",sans-serif}
+#uhr{pointer-events:auto;cursor:pointer;align-self:flex-start;font:400 28px/1 "Lilita One",sans-serif}
 #info small{font-size:14px;font-weight:700}
 #oben{position:absolute;right:12px;top:10px;display:flex;gap:8px}
 #oben button{background:#0f3438d9}
@@ -59,7 +59,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 @media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#toast{top:56px;max-width:370px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#helfer{top:60px;font-size:13px;width:210px;padding:8px 10px}#sicht{height:72px;margin:4px 0}#h2{font-size:18px}#h1{display:none}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
 </style>
 <div id="hud">
-  <div id="info"><span id="uhr">05:00</span><small id="tag"></small><small id="geld"></small></div>
+  <div id="info"><span id="uhr" role="button" tabindex="0" aria-label="Datum und Uhrzeit einstellen">05:00</span><small id="tag"></small><small id="geld"></small></div>
   <div id="oben"><button id="hilfeB" aria-pressed="false" aria-expanded="false">Hilfen</button><button id="rucksack">Rucksack</button></div>
   <div id="hmenu" hidden><button data-h="fuehr" role="switch"><b>Köderführung</b><small>Tempo, Tiefe und Bisse ansagen</small></button><button data-h="drill" role="switch"><b>Drill</b><small>Spannung und Rutenhaltung ansagen</small></button><button data-h="koeder" role="switch"><b>Köderwahl</b><small>Tipps zu Fisch, Köder und Montage</small></button><button id="zurSchule" class="gelb">Angelschule öffnen</button></div>
   <div id="helfer" hidden><p id="h2"></p><p id="h3"></p><canvas id="sicht"></canvas><div id="tempo"><i id="tz"></i><b id="tn"></b></div><p id="tl"></p><p id="h1"></p></div><div id="pfeil" aria-hidden="true"></div>
@@ -99,7 +99,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #inh{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #inh h3{font-size:22px;margin:20px 0 8px}#inh h3:first-child{margin-top:0}
 #inh p{margin:0 0 10px;max-width:66ch}
-.leise{color:var(--matt)}
+#inh ol{margin:0 0 10px;padding-left:24px;max-width:66ch}#inh li{margin-bottom:6px}.leise{color:var(--matt)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chips button{background:var(--see2);font-weight:700;text-align:left;line-height:1.2}
 .chips button small{display:block;color:var(--matt);font-weight:500;font-size:13px}
@@ -124,6 +124,7 @@ summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:800}textarea
 .fz{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fz button{flex:none;display:flex;align-items:center;gap:8px}.fz img{height:30px;max-width:76px;object-fit:contain}.gross{display:block;width:min(100%,520px);margin:4px 0 10px}
 .ck{display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:8px;padding:6px 0;align-items:baseline}.ck::before{content:'✓';font-weight:800;color:#7fd08a}.ck.k1::before{content:'~';color:var(--schilf)}.ck.k0::before{content:'✗';color:#ff8a68}.ck.k-1::before{content:'→';color:var(--matt)}
 .ak{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;padding:4px 0;max-width:560px}.ak i{height:14px;border-radius:7px;background:var(--see2);overflow:hidden}.ak b{display:block;height:100%;background:var(--schilf)}
+.zf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:460px;margin-bottom:14px}.zf label{font-weight:800}.zf input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font-size:17px;background:var(--see2);border:0;border-radius:12px;-webkit-appearance:none;appearance:none}#zV p:last-child{margin:0}
 #fuss{flex:none;padding:10px 16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;background:var(--see2)}
 @media(max-width:640px){.zw{grid-template-columns:1fr}.zw svg{max-height:210px;position:static}.li.f{grid-template-columns:70px minmax(0,1fr) auto}}
 @media(max-height:430px){#ov{padding:4px}#kopf{padding:6px 14px}#fuss{padding:6px 14px}}
@@ -248,14 +249,14 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.02';
+let S;const VERSION='1.03';
 const neu=()=>({v:1,geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:false,drill:false,koeder:false},ton:true,seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 self.claude?.hot?.snapshot?.(()=>{save();return{}});
 const inv=i=>S.inv[i]||0,take=(i,n=1)=>{S.inv[i]=Math.max(0,inv(i)-n)};
-const datum=()=>new Date(2027,4,1+S.tag*7),monat=()=>datum().getMonth()+1,stunde=()=>S.min/60,datS=()=>datum().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'});
+const datum=()=>new Date(2027,4,1+S.tag*7+(S.vers||0)),monat=()=>datum().getMonth()+1,stunde=()=>S.min/60,datS=()=>datum().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'});
 const sonneAuf=()=>6.5+1.8*Math.cos((monat()-.5)/12*TAU),sonneUnter=()=>19-2.8*Math.cos((monat()-.5)/12*TAU);
 const ende=()=>inv('huette')?1560:1380;
 const neuesWetter=()=>{const m=monat(),r=Math.random();S.wet=r<.34?'sonne':r<.6?'wolke':r<.76?'regen':r<(m>8||m<5?.9:.83)?'nebel':'wind'};
@@ -265,15 +266,17 @@ const gewicht=(sp,cm)=>F[sp].K*cm**3/1e5,boxKg=()=>S.box.reduce((a,f)=>a+f.kg,0)
 const verboten=f=>f.cm<F[f.sp].mm||(F[f.sp].zu||[]).includes(f.mo||monat());
 
 /* ================= TON ================= */
-let ac,mast,wind,regenG;
+let ac,mast,wind,regenG,bremsQ,bremsG,bremsT=0;
 const audio=()=>{if(ac){ac.resume?.();return}try{
  ac=new(self.AudioContext||self.webkitAudioContext)();mast=ac.createGain();mast.gain.value=S.ton?.7:0;mast.connect(ac.destination);
  const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l}
  audio.b=b;const loop=(f,q,g,t='lowpass')=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const bi=ac.createBiquadFilter();bi.type=t;bi.frequency.value=f;bi.Q.value=q;const G=ac.createGain();G.gain.value=g;s.connect(bi).connect(G).connect(mast);s.start();return G};
- wind=loop(380,.4,.09);regenG=loop(2600,.3,0,'highpass')}catch(e){ac=null}};
+ wind=loop(380,.4,.09);regenG=loop(2600,.3,0,'highpass');
+ {const sr0=ac.sampleRate,N=24,q=ac.createBuffer(1,sr0,sr0),e=q.getChannelData(0);for(let k=0;k<N;k++){const o=Math.floor(k*sr0/N),a=.85+.15*Math.sin(k*2.1);for(let i=0;i<sr0*.022&&o+i<sr0;i++){const t=i/sr0;e[o+i]+=a*Math.exp(-t*230)*(.55*Math.sin(TAU*2350*t)+.35*Math.sin(TAU*3720*t)+.4*(Math.random()*2-1))}}
+ bremsQ=ac.createBufferSource();bremsQ.buffer=q;bremsQ.loop=true;bremsG=ac.createGain();bremsG.gain.value=0;bremsQ.connect(bremsG).connect(mast);bremsQ.start()}}catch(e){ac=null}};
 const ton=(f,d=.1,v=.1,typ='sine',f2,del=0)=>{if(!ac||!S.ton)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+del;o.type=typ;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(mast);o.start(t);o.stop(t+d+.03)};
 const rausch=(f,d,v,q=1)=>{if(!ac||!S.ton)return;const s=ac.createBufferSource(),g=ac.createGain(),b=ac.createBiquadFilter(),t=ac.currentTime;s.buffer=audio.b;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(mast);s.start(t,rnd(2));s.stop(t+d)};
-const platsch=g=>rausch(700+300/g,.25+.25*g,.5*g+.12,.7),klick=()=>ton(1900,.018,.05,'square'),glocke=()=>{ton(2300,.35,.09);ton(3100,.3,.05,'sine',0,.07)},piep=()=>{ton(1250,.13,.1,'square')};
+const platsch=g=>rausch(700+300/g,.25+.25*g,.5*g+.12,.7),klick=()=>ton(1900,.018,.05,'square'),surr=()=>rausch(330,.05,.16,1.1),glocke=()=>{ton(2300,.35,.09);ton(3100,.3,.05,'sine',0,.07)},piep=()=>{ton(1250,.13,.1,'square')};
 const vogel=()=>{const f=rnd(2200,4200),n=2+rnd(4)|0;for(let i=0;i<n;i++)ton(f*rnd(.9,1.1),.09,.022,'sine',f*rnd(.8,1.3),i*.13)},frosch=()=>{for(let i=0;i<3;i++)ton(190,.11,.035,'sawtooth',150,i*.17)};
 
 /* ================= WELT ================= */
@@ -487,7 +490,7 @@ const drill=(r,g,dt)=>{const f=r.fi,tip=r.m.tip,ro=A[g.rolle],K=A[g.rute].K*(A[g
  const Ff=f.F0*(.16+.84*f.st)*f.run,seit=clamp(f.lat+r.side*1.5,-1.5,1.5);
  let fx=dx-dz*seit,fz=dz+dx*seit;const fl=Math.hypot(fx,fz);fx/=fl;fz/=fl;
  let ext=D-(r.L-r.lift*2.2),T=Math.max(0,ext)*K,br=r.frei?.25:g.bremse*(1+(Math.random()<.2?ro.ruck*rnd():0));
- r.slip=false;if(T>br){const s=Math.min((T-br)/K,14*dt);r.L+=s;T=Math.max(br,T-s*K);if(s>.002)r.slip=true}
+ r.sv=0;if(T>br){const s=Math.min((T-br)/K,14*dt);r.L+=s;T=Math.max(br,T-s*K);r.sv=s/dt}
  r.T=lerp(r.T,T,.5);
  let vx=(fx*Ff-dx*T)/C,vz=(fz*Ff-dz*T)/C;if(f.fest>0){vx=vz=0;if(T>Math.min(trag(g)*.45,g.bremse*.8,K*1.6))f.fest-=dt;if(f.fest<=0)sag('Er ist wieder frei!')}
  const vm=3.2,vv=Math.hypot(vx,vz);if(vv>vm){vx*=vm/vv;vz*=vm/vv}
@@ -507,14 +510,14 @@ const keschern=()=>{const r=ak(),f=r.fi;if(!f||!f.nah)return;if(!inv('kescher')&
  if(Math.random()<.04){f.st=.5;f.run=1.3;f.rt=1.5;f.nah=false;sag('Knapp daneben! Er taucht noch mal ab.');return}
  platsch(.6);r.st='bereit';r.fi=r.biss=null;r.T=0;r.lift=0;r.park=false;gefangen({sp:f.sp,cm:f.cm,kg:f.kg,riese:f.riese,dr:{zeit:f.zeit,mx:f.mx||0,slg:f.slg||0},k:arg().art==='spinn'?arg().kunst:arg().koeder})};
 
-const simRute=(r,i,dt)=>{const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7);
+const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7);
  if(r.st==='flug'){r.ft+=dt/r.fd;if(r.ft>=1){r.st='wasser';r.y=0;r.L=Math.hypot(r.x-tip.x,r.z-tip.z)+.4;r.bz=g.art==='spinn'?0:rnd(3,8);const w=wurfG(g);platsch(clamp(w/50,.12,.9));ring(r.x,r.z,clamp(w/25,.35,1));if(g.art!=='spinn'&&w>30)r.bz+=4;r.ks=0;
    if(inRosen(r.x,r.z)&&g.art==='spinn'&&!A[g.kunst].kraut&&Math.random()<.6)haengt(r);
    lehr(g.art,g.art==='pose'?'Achte auf die Pose. Taucht sie ab oder legt sie sich um: Rute mit einem schnellen Wisch nach oben reißen!':g.art==='grund'?'Achte auf die Rutenspitze. Zuckt sie nur, warte. Zieht sie durch: Anhieb nach oben!':A[g.kunst].typ==='jig'?'Lass den Köder zum Grund sinken. Dann Rute langsam anheben, absinken lassen, kurbeln.':'Kurble unten links im Kreis und führe rechts die Rute. Gleichmäßig, mit kleinen Pausen.',7)}return}
  if(r.st==='bereit')return;
  if(r.st==='drill')return drill(r,g,dt);
  let dx=r.x-tip.x,dz=r.z-tip.z,D=Math.hypot(dx,dz)||.01;const d=tiefeAt(r.x,r.z);
- if(r.st==='haenger'){const T=Math.max(0,D-(r.L-r.lift*2.2))*A[g.rute].K*1.2;r.T=Math.min(T,g.bremse);if(T>g.bremse)r.L+=Math.min(T-g.bremse,8*dt);if(r.T>trag(g))verlust(r,'Abgerissen. Der Köder bleibt im See.');return}
+ if(r.st==='haenger'){const T=Math.max(0,D-(r.L-r.lift*2.2))*A[g.rute].K*1.2;r.T=Math.min(T,g.bremse);r.sv=0;if(T>g.bremse){const s=Math.min(T-g.bremse,8*dt);r.L+=s;r.sv=s/dt}if(r.T>trag(g))verlust(r,'Abgerissen. Der Köder bleibt im See.');return}
  if(r.ein&&!r.biss)r.L-=dt*5;
  const zug=D-(r.L-r.lift*2.2);r.zug=zug;let v=0;if(zug>0){const m=Math.min(zug,6*dt+zug*.5);r.x-=dx/D*m;r.z-=dz/D*m;v=m/dt}
  r.T=lerp(r.T,zug>0?.04+Math.min(.3,v*.08):0,.2);r.vA+=(v-r.vA)*Math.min(1,dt/1.1);r.vV+=(Math.abs(v-r.vA)-r.vV)*Math.min(1,dt/1.4);
@@ -558,7 +561,7 @@ const pUp=e=>{if(!ptr||e.pointerId!==ptr.id)return;const r=ak(),p=ptr;ptr=null;i
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 // Kurbel
 let kw=0,kp=null,ka=0,klk=0;const dial=$('dial');
-const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klk+=u;if(klk>.09){klk=0;klick()}audio();
+const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klk+=u;if(klk>.125){klk=0;surr()}audio();
  if(r.park||r.st==='bereit'||r.st==='flug')return;r.frei=false;const m=A[g.rolle].m*u;if((r.st==='drill'||r.st==='haenger')&&r.T>=g.bremse*.97)return;r.L=Math.max(1,r.L-m)};
 const dw=e=>{const b=dial.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
 dial.addEventListener('pointerdown',e=>{e.preventDefault();dial.setPointerCapture(e.pointerId);kp=e.pointerId;ka=dw(e)});
@@ -578,6 +581,7 @@ $('bAblegen').onclick=()=>{const r=ak();r.park=!r.park;r.lift=r.ziel=r.side=r.zs
 $('bWechsel').onclick=()=>{const r=ak();if(r.st==='drill'){sag('Erst den Fisch landen!');return}if(r.st==='wasser'||r.st==='haenger'){r.park=true;if(A[arg().rolle].frei)r.frei=true}r.lift=r.ziel=r.side=r.zside=0;akt=1-akt;const n=ak();n.park=false;n.frei=false;setB();hud()};
 $('hilfeB').onclick=()=>{const m=$('hmenu');m.hidden=!m.hidden;$('hilfeB').setAttribute('aria-expanded',!m.hidden)};
 $('hmenu').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.h[b.dataset.h]=!S.h[b.dataset.h];save();hud()});$('zurSchule').onclick=()=>{$('hmenu').hidden=true;const g=arg();if(g.art==='spinn')schK=g.kunst;auf('schule')};
+$('uhr').onclick=()=>auf('zeit');$('uhr').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')auf('zeit')};
 $('rucksack').onclick=()=>auf('montage');
 const setB=()=>{const g=arg(),b=$('bremse');b.max=A[g.rolle].max;g.bremse=Math.min(g.bremse,A[g.rolle].max);b.value=g.bremse};
 const zeig=(id,v)=>{const e=$(id);if(e.hidden===v)e.hidden=!v};
@@ -751,21 +755,22 @@ const leitF=(r,g)=>{if(g.art!=='spinn'){if(r.biss)return r.biss.t<r.biss.nib?['Z
  if(l.typ==='pop'){const s=r.vt;if((r.zug||0)<-.8)return['Schnur aufkurbeln','Nur die lose Schnur, den Köder nicht ziehen.'];return s<1.3?['Pause','Bis die Ringe verlaufen sind.']:['Kurzer Schlag','Rute knapp nach oben ziehen und loslassen.']}
  if(r.vA<l.v-l.w*.7)return[r.vA<.08?'Kurbeln':'Schneller kurbeln',l.auf?'Steht er, steigt er auf.':'Sonst arbeitet er nicht.'];if(r.vA>l.v+l.w*.7)return['Langsamer kurbeln','Sonst läuft er unnatürlich.'];if(r.gut>4&&r.vV<.12)return['Kurz stoppen','Tempowechsel reizt Nachläufer.'];return['Genau so weiter',`Läuft auf ${nf(r.y,1)} m.`]};
 const leitD=(r,g)=>{const f=r.fi,q=r.T/trag(g),s=f.lat+r.side*1.5;if(q>.85)return['Bremse öffnen!','Die Schnur ist kurz vor dem Reißen.','↓'];if(f.fest>0)return['Kräftig ziehen','Er sitzt im Kraut. Stetiger Druck löst ihn.','↑'];if(f.nah)return['Jetzt keschern','Er ist müde und liegt auf der Seite.',''];if(f.sl>.35)return['Schnur straffen: kurbeln','Bei schlaffer Schnur fällt der Haken aus.','⟳'];
- if(f.run>.6&&Math.abs(s)>.75)return[s>0?'Rute nach links':'Rute nach rechts','Druck von der Seite dreht ihn vom Kraut weg.',s>0?'←':'→'];if(r.lift<.25)return['Rute höher','Die gebogene Rute federt seine Schläge ab.','↑'];if(f.run>.6)return['Fliehen lassen','Nicht kurbeln. Die Bremse macht ihn müde.',''];if(r.lift>.75)return['Rute senken und kurbeln','So gewinnst du Schnur, das heißt Pumpen.','⟳'];return['Kurbeln','Er ruht. Jetzt gewinnst du Schnur.','⟳']};
+ if(f.run>.6&&Math.abs(s)>.75)return[s>0?'Rute nach links':'Rute nach rechts','Druck von der Seite dreht ihn vom Kraut weg.',s>0?'←':'→'];if(r.lift<.25)return['Rute höher','Die gebogene Rute federt seine Schläge ab.','↑'];if(f.run>.6)return['Fliehen lassen','Nicht kurbeln. Die Bremse macht ihn müde.',''];if(f.kg>=1.2){if(r.lift>.75)r.pu=1;else if(r.lift<.42)r.pu=0;return r.pu?['Senken und kurbeln','Die gewonnene Schnur einholen.','⟳']:['Rute langsam heben','Pumpen: nicht kurbeln, die Rute zieht ihn heran.','↑']}return['Kurbeln','Er ruht. Jetzt gewinnst du Schnur.','⟳']};
 const sicht=(r,g)=>{const c=$('sicht'),dp=2,W=212,H=96;if(c.width!==W*dp){c.width=W*dp;c.height=H*dp}const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);const tr=r.tr||[],Dm=Math.max(8,...tr.map(q=>q[0]))*1.05,dm=Math.max(1,...tr.map(q=>q[2]))*1.12,X=d=>W-10-d/Dm*(W-22),Y=y=>8+y/dm*(H-16),l=A[g.kunst],d=tiefeAt(r.x,r.z);
  const q=x.createLinearGradient(0,0,0,H);q.addColorStop(0,'#4d9ea2');q.addColorStop(1,'#123c41');x.fillStyle=q;x.fillRect(0,0,W,H);x.fillStyle='#bfe0df';x.fillRect(0,0,W,8);const pt=tr.concat([[Math.hypot(r.x-r.m.tip.x,r.z-r.m.tip.z),r.y,d]]);
  x.fillStyle='#7fd08a55';x.beginPath();if(l.typ==='jig'){pt.forEach(p=>x.lineTo(X(p[0]),Y(Math.max(0,p[2]-.7))));for(let i=pt.length-1;i>=0;i--)x.lineTo(X(pt[i][0]),Y(pt[i][2]))}else{const a=l.typ==='pop'?0:Math.max(0,l.tief-.45),b=l.typ==='pop'?.2:l.tief+.35;x.rect(0,Y(a),W,Math.max(5,Y(b)-Y(a)))}x.fill();
  x.fillStyle='#7d6a45';x.beginPath();x.moveTo(X(pt[0][0])-30,H);x.lineTo(X(pt[0][0])-30,Y(pt[0][2]));pt.forEach(p=>x.lineTo(X(p[0]),Y(p[2])));x.lineTo(W,Y(d*.8));x.lineTo(W,H);x.fill();x.strokeStyle='#ffe08a';x.lineWidth=2;x.beginPath();pt.forEach(p=>x.lineTo(X(p[0]),Y(p[1])));x.stroke();const e=pt[pt.length-1];x.fillStyle='#f2512c';x.beginPath();x.arc(X(e[0]),Y(e[1]),4.5,0,7);x.fill()};
 const einzug=r=>{const s=r.fs,g=arg0(r);r.fs=null;if(!s||s.n<4||!S.h.fuehr)return;const p=Math.round(s.ok/s.n*100),l=A[g.kunst],m=[[s.lang,'Kurble etwas schneller.'],[s.schn,'Nimm Tempo raus.'],[s.hoch,'Lass ihn öfter bis zum Grund sinken.'],[s.mono,l.typ==='pop'?'Mehr kurze Schläge mit Pausen.':'Heb und senk die Rute deutlicher.']].sort((a,b)=>b[0]-a[0])[0];sag(`Einzug zu ${p} % gut geführt.`+(p>=75?' Sehr sauber!':m[0]>0?' '+m[1]:''),4)};
-let schT='fuehr',schK='spin',ziel='plo',bisK='plo';
+const DRK=[[2,'Biss! Rute anheben und oben halten',.75,0,0,.6],[4.6,'Gleichmäßig kurbeln, die Rute bleibt oben',.75,1,.26,.3],[1.3,'Kleine Flucht: kurz nicht kurbeln',.75,0,-.05,.4],[3.6,'Weiter gleichmäßig kurbeln',.75,1,.2,.06],[2.2,'Über den Kescher führen',.9,0,.06,.03]];
+let drG=1,schT='fuehr',schK='spin',ziel='plo',bisK='plo';
 const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr','Köderführung'],['drill','Drill'],['wahl','Köderwahl'],['biss','Bisse erkennen']].map(([k,n])=>`<button data-s="${k}" aria-pressed="${schT===k}">${n}</button>`).join('')}</div>`;const g=rg(akt),fc=(w,d)=>`<div class="chips fz">${Object.keys(F).map(k=>`<button data-${d}="${k}" aria-pressed="${w===k}"><img src="${fischURL(k)}" alt="">${F[k].n}</button>`).join('')}</div>`;
  if(schT==='fuehr'){const f=FUE[schK],l=A[schK],m=A[g.rolle].m;inh.innerHTML=nav+`<div class="chips fz">${Object.keys(FUE).map(k=>`<button data-l="${k}" aria-pressed="${k===schK}"><img src="${koederURL(k)}" alt="">${esc(l&&A[k].n.split(',')[0].replace(/ 17 g| Gr\. 3/,''))}</button>`).join('')}</div><canvas id="film"></canvas>${inv(schK)?'':'<p class="leise">Den gibt es bei Angel-John unter Kunstköder.</p>'}<p>${f.wie}</p><p><b>Tempo:</b> ${l.typ==='jig'?'Nicht das Kurbeln zählt, sondern der Wechsel aus Heben und Sinken.':l.typ==='pop'?'Schlag, ein bis zwei Sekunden Pause, Schlag.':`etwa ${nf(l.v,1)} m pro Sekunde. Mit deiner Rolle ist das eine Umdrehung mit dem Finger in ${nf(m/l.v,1)} Sekunden.`}</p><p><b>Wo:</b> ${f.wo}</p><p><b>Typischer Fehler:</b> ${f.fehl}</p>`;film($('film'),f.ph,schK)}
- else if(schT==='drill'){inh.innerHTML=nav+`<canvas id="film"></canvas><h3>Die fünf Regeln</h3><p><b>Bremse vorher einstellen.</b> Ein Drittel bis die Hälfte der Tragkraft. Deine Montage hält ${nf(trag(g),1)} kg, also etwa ${nf(trag(g)/3,1)} bis ${nf(trag(g)/2,1)} kg.</p><p><b>Rute hoch.</b> Sie ist dein Stoßdämpfer. Zeigt sie zum Fisch, trägt nur noch die Schnur.</p><p><b>Flucht zulassen.</b> Zieht er ab, nicht kurbeln. Jeder Meter gegen die Bremse macht ihn müde.</p><p><b>Pumpen.</b> Ruht er, hebst du die Rute, senkst sie wieder und kurbelst dabei. Die Schnur bleibt immer straff.</p><p><b>Seitendruck.</b> Zieht er nach rechts, leg die Rute nach links, und umgekehrt. So lenkst du ihn vom Kraut weg.</p><p class="leise">Vor dem Kescher kommt fast immer eine letzte Flucht. Halte die Bremse bereit.</p>`;film($('film'),DRP,'','hec')}
+ else if(schT==='drill'){const u=trag(g);inh.innerHTML=nav+`<div class="chips"><button data-g="0" aria-pressed="${!drG}">Kleiner Fisch</button><button data-g="1" aria-pressed="${!!drG}">Großer Fisch: Pumpen</button></div><canvas id="film"></canvas>${drG?`<h3>Pumpen</h3><p>Ab etwa ein bis zwei Kilo, bei Karpfen und großem Hecht immer.</p><ol><li><b>Rute langsam heben, nicht kurbeln.</b> Die Rute zieht den Fisch heran.</li><li><b>Rute zügig senken und dabei kurbeln.</b> So holst du die gewonnene Schnur ein. Sie bleibt immer straff.</li><li><b>Wiederholen,</b> solange er ruht. Flieht er, sofort aufhören.</li></ol><p class="leise">Heben und Kurbeln zugleich bringt wenig: Die ganze Last liegt auf der Rolle und die Bremse rutscht durch.</p>`:`<h3>Einfach einkurbeln</h3><p>Plötze, Rotfeder und kleine Barsche musst du nicht pumpen. Rute oben halten, gleichmäßig kurbeln und bei einer kleinen Flucht kurz warten.</p><p class="leise">Mit feinem Vorfach und kleinem Haken zählt sanfter Druck mehr als Tempo.</p>`}<h3>Das gilt immer</h3><p><b>Bremse vorher einstellen.</b> Ein Drittel bis die Hälfte der Tragkraft. Deine Montage hält ${nf(u,1)} kg, also etwa ${nf(u/3,1)} bis ${nf(u/2,1)} kg.</p><p><b>Auf die Bremse hören.</b> Ratscht sie, nimmt der Fisch Schnur. Dann nicht kurbeln: Jeder Meter gegen die Bremse macht ihn müde.</p><p><b>Rute hoch.</b> Sie ist dein Stoßdämpfer. Zeigt sie zum Fisch, trägt nur noch die Schnur.</p><p><b>Seitendruck.</b> Zieht er nach rechts, leg die Rute nach links, und umgekehrt. So lenkst du ihn vom Kraut weg.</p><p><b>Letzte Flucht.</b> Sie kommt oft kurz vor dem Kescher. Halte die Rute oben.</p>`;film($('film'),drG?DRP:DRK,'',drG?'hec':'plo')}
  else if(schT==='wahl'){inh.innerHTML=nav+`<h3>Was ist jetzt hier unterwegs?</h3>${(l=>l.map(([k,v])=>`<div class="ak"><span>${F[k].n}</span><i><b style="width:${Math.max(2,v/l[0][1]*100)}%"></b></i></div>`).join(''))(jetztHier().filter(q=>q[1]>.02).slice(0,5))}<p class="leise">${ORTE[S.ort].n}, ${Math.floor(stunde()%24)} Uhr, ${datum().toLocaleDateString('de-DE',{month:'long'})}. Ob sie beißen, entscheidet dein Köder.</p><h3>Auf welchen Fisch willst du?</h3>${fc(ziel,'z')}<img class="gross" src="${fischURL(ziel)}" alt="${F[ziel].n}"><p>${FTXT[ziel]}</p><h3>Passt deine Montage?</h3>${zeilen(berater(ziel,g))}`}
  else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p>`;bissFilm($('film'),bisK)}
- const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v)};
+ const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
-const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['markt','Fischmarkt'],['buch','Fangbuch'],['regeln','Regeln'],['mehr','Mehr']];
+const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['markt','Fischmarkt'],['buch','Fangbuch'],['regeln','Regeln'],['zeit','Zeit'],['mehr','Mehr']];
 const auf=t=>{tab=t;modal=null;mi=akt;offen=true;ptr=null;$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
@@ -784,7 +789,7 @@ const sl=(id,min,max,st,v,u)=>`<div class="sl"><input type="range" id="${id}" mi
 // Spielstand als Datei. Beim Laden wird jeder Wert geprüft, Unbekanntes fällt weg.
 const zahl=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,tx=(v,n=60)=>typeof v==='string'?v.slice(0,n):'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].includes(obj(j).spiel))j=j.stand;if(obj(j).v!==1||!Array.isArray(j.rigs)||!j.rigs.length)throw Error('kein Spielstand');
- const n=neu(),o={...n,geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
+ const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
  o.inv={};for(const[k,v]of Object.entries(obj(j.inv)))if(Object.hasOwn(A,k))o.inv[k]=Math.floor(zahl(v,0,9999));if(o.ort==='loch'&&!o.inv.boot)o.ort='steg';
  o.h=j.h?{fuehr:!!j.h.fuehr,drill:!!j.h.drill,koeder:!!j.h.koeder}:{fuehr:!!j.hilfe,drill:!!j.hilfe,koeder:!!j.hilfe};
  const ART={rute:'rute',rolle:'rolle',schnur:'schnur',pose:'pose',vor:'vor',haken:'haken',koeder:'koeder',blei:'blei',kunst:'kunst'};
@@ -820,6 +825,16 @@ montage(){kopf('Montage');if(mi>=S.rigs.length)mi=0;const g=rg(mi),p=pruef(mi),r
  inh.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mi=+b.dataset.r;mal()});
  inh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{g[b.dataset.f]=b.dataset.v;if(b.dataset.f==='pose')g.schrot=Math.round(A[g.pose].g*.85*2)/2;if(b.dataset.f==='rolle')g.bremse=Math.min(g.bremse,A[g.rolle].max);save();mal()});
  for(const i of['schrot','tiefe','vlen']){const e=$(i);if(e){e.oninput=()=>{g[i]=+e.value;e.nextElementSibling.textContent=i==='schrot'?nf(g[i],1)+' g':i==='tiefe'?nf(g[i]/100,1)+' m':g[i]+' cm'};e.onchange=()=>{save();mal()}}}},
+zeit(){kopf('Datum und Uhrzeit');const nacht=inv('huette'),p2=n=>String(n).padStart(2,'0'),iso=d=>`${String(d.getFullYear()).padStart(4,'0')}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,uh=m=>p2(Math.floor(m/60)%24)+':'+p2(Math.floor(m%60)),alt=[S.vers||0,S.min];
+ inh.innerHTML=`<div class="zf"><label>Datum<input type="date" id="zD" min="2020-01-01" max="2099-12-31" value="${iso(datum())}"></label><label>Uhrzeit<input type="time" id="zU" value="${uh(Math.floor(S.min/5)*5)}"></label></div><div class="chips">${[['Frühling','05-01'],['Sommer','07-10'],['Herbst','10-10'],['Winter','01-15']].map(([n,d])=>`<button data-d="${d}">${n}</button>`).join('')}</div><div class="chips"><button data-u="auf">Morgendämmerung</button><button data-u="mit">Mittag</button><button data-u="unt">Abenddämmerung</button><button data-u="nac">Später Abend</button></div><div class="ok" id="zV"></div><p class="leise">${nacht?'Mit der Angelhütte kannst du rund um die Uhr angeln.':'Einstellbar von 4:00 bis 22:30 Uhr. Die Nacht schaltest du mit der Angelhütte frei.'} Beim Verstellen werden ausgelegte Ruten eingeholt. Ein neues Datum bringt neues Wetter.</p>`;
+ const D=$('zD'),U=$('zU');let neuS=null;
+ const vor=()=>{neuS=null;const a=/^(\d{4})-(\d\d)-(\d\d)$/.exec(D.value),b=/^(\d\d):(\d\d)/.exec(U.value),v=$('zV');if(!a||!b||+a[1]<2020||+a[1]>2099){v.textContent='Bitte Datum (2020 bis 2099) und Uhrzeit angeben.';ok.disabled=true;return}let m=+b[1]*60+ +b[2];const zu=!nacht&&(m<240||m>1350);if(!nacht)m=clamp(m,240,1350);
+  const vers=Math.round((new Date(+a[1],+a[2]-1,+a[3])-new Date(2027,4,1))/864e5)-S.tag*7;neuS=[vers,m];[S.vers,S.min]=neuS;const l=jetztHier().filter(q=>q[1]>.12).slice(0,3).map(q=>F[q[0]].n.split(' ')[0]);
+  v.innerHTML=`<p><b>${datS()} ${datum().getFullYear()}, ${uh(m)} Uhr</b>${zu?' (nächste mögliche Zeit)':''}</p><p>Sonnenaufgang ${uh(sonneAuf()*60)}, Sonnenuntergang ${uh(sonneUnter()*60)} Uhr. ${l.length?'Hier sind dann vor allem unterwegs: '+l.join(', ')+'.':'Dann ist hier kaum ein Fisch aktiv.'}</p>`;[S.vers,S.min]=alt;ok.disabled=false};
+ const ok=btn('Zeit einstellen',()=>{if(!neuS)return;if(ruten.some(r=>r.st==='drill')){sag('Erst den Fisch landen!');return zu()}ruten.forEach(r=>{if(r.st==='haenger')verlust(r,'Schnur gekappt.');else if(r.st!=='bereit')eingeholt(r)});const nd=neuS[0]!==alt[0];S.vers=neuS[0];if(S.kon)S.kon=S.kon-S.min+neuS[1];S.min=neuS[1];if(nd){S.futter={};neuesWetter();jahr()}tagLicht();save();zu();sag(`${datS()}, ${uh(S.min)} Uhr, ${WET[S.wet].n}.`,4)},'gelb');
+ D.oninput=U.oninput=D.onchange=U.onchange=vor;
+ inh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{D.value=(D.value.slice(0,4)||'2027')+'-'+b.dataset.d;vor()});
+ inh.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,o=S.vers,m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(D.value);if(m)S.vers=Math.round((new Date(+m[1],+m[2]-1,+m[3])-new Date(2027,4,1))/864e5)-S.tag*7;const w={auf:sonneAuf()*60-15,mit:720,unt:sonneUnter()*60-20,nac:1335}[k];S.vers=o;U.value=uh(Math.round(w/5)*5);vor()});vor()},
 orte(){kopf('Plätze am See');inh.innerHTML='<div class="orte">'+Object.entries(ORTE).map(([k,o])=>`<button data-o="${k}" aria-pressed="${S.ort===k}" ${o.boot&&!inv('boot')?'disabled':''}><b>${o.n}</b>${o.t}</button>`).join('')+'</div><p class="leise" style="margin-top:14px">Ein Platzwechsel kostet 20 Minuten.</p>';
  inh.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o===S.ort)return zu();if(ruten.some(r=>r.st==='drill')){sag('Erst den Fisch landen!');return zu()}ruten.forEach(r=>{if(r.st==='haenger')verlust(r,'Schnur gekappt.');else if(r.st!=='bereit')eingeholt(r)});S.ort=b.dataset.o;S.min+=20;setOrt();zu();sag(ORTE[S.ort].n)})},
 john(){kopf('Angel-John','john');const l=Object.values(A).filter(a=>a.k===kat);inh.innerHTML=`<div class="chips">${KAT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===kat}">${n}</button>`).join('')}</div>${kat==='koeder'?'<div class="li"><div><b>Würmer graben</b><small>8 Rotwürmer hinter der Bude, kostet 40 Minuten.</small></div><button data-g="1">Graben</button></div>':''}${l.map(a=>{const ein=a.k==='bau',h=inv(a.id),zu=ein&&h,br=a.br&&!inv(a.br);return`<div class="li ${a.k==='kunst'?'f':''}">${a.k==='kunst'?`<img src="${koederURL(a.id)}" alt="">`:''}<div><b>${esc(a.n)}</b><small>${a.st?a.st+' Stück. ':''}${esc(a.t||'')}${h&&!ein?` Du hast ${h}.`:''}${br?' Braucht: '+A[a.br].n+'.':''}</small></div><button class="gelb" data-b="${a.id}" ${zu||br||S.geld<a.p?'disabled':''}>${zu?'Gekauft':eur(a.p)}</button></div>`}).join('')}`;
@@ -900,8 +915,7 @@ const zeichneRute=(r,i,dt)=>{const g=rg(i),o=r.m,ru=A[g.rute],imH=r.park||i!==ak
  if(r.st==='wasser'||r.st==='haenger')hang=clamp(.5-r.T*6,.04,.5)*(g.art==='grund'?.35:1);if(r.st==='drill')hang=clamp(.8-r.T*4,0,.8);
  if(r.st==='bereit'&&g.art==='pose')E.y+=.12;
  for(let k=0;k<25;k++){const s=k/24;o.lp[k*3]=lerp(o.tip.x,E.x,s);o.lp[k*3+1]=Math.max(r.st==='bereit'?-9:.01,lerp(o.tip.y,E.y,s)-Math.sin(s*Math.PI)*hang*(r.st==='bereit'?0:1));o.lp[k*3+2]=lerp(o.tip.z,E.z,s)}
- o.line.geometry.attributes.position.needsUpdate=true;o.line.material.color.set(S.h.drill&&r.T>trag(g)*.8?0xff5030:A[g.schnur].gef?0xd8f07a:0xf4f7f2);o.line.material.opacity=.2+.5*clamp(licht.n+.6);
- if(r.slip&&(r.sn=(r.sn||0)+dt)>.045){r.sn=0;ton(1500+rnd(300),.03,.05,'square')}};
+ o.line.geometry.attributes.position.needsUpdate=true;o.line.material.color.set(S.h.drill&&r.T>trag(g)*.8?0xff5030:A[g.schnur].gef?0xd8f07a:0xf4f7f2);o.line.material.opacity=.2+.5*clamp(licht.n+.6);};
 const bild=(jetzt)=>{requestAnimationFrame(bild);let dt=Math.min(.05,(jetzt-lz)/1000);lz=jetzt;if(document.hidden||dt<=0)return;schritt(dt);
  // Bildrate niedrig? Auflösung senken
  fn++;st0+=dt;if(fn===90){if(st0/90>.036&&ren.getPixelRatio()>1){pm=1;groesse()}}};
@@ -913,6 +927,7 @@ const schritt=dt=>{uT.value+=dt;
   if(S.min>=ende()&&!ruten.some(r=>r.st==='drill')&&!offen){sag('Es wird spät. Feierabend!');feierabend()}
   if((al-=dt)<0){al=15;if(Math.random()<.05)neuesWetter();save()}
   if((amb-=dt)<0){const e=licht.n;amb=rnd(1.5,6);if(e>-.2&&S.wet!=='regen')vogel();else if(e<-.2&&monat()>3&&monat()<9)frosch();if(Math.random()<.3){const a=vorw(basis.th+rnd(-.5,.5)),d=rnd(12,40);ring(eye.x+a.x*d,eye.z+a.z*d,rnd(.4,.9))}}}
+ if(bremsG){let v=0;if(laeuft&&!offen)for(const q of ruten)if((q.st==='drill'||q.st==='haenger')&&q.sv>.12)v=Math.max(v,q.sv);bremsT=v?.14:bremsT-dt;const an=bremsT>0&&laeuft&&!offen,t=ac.currentTime;bremsG.gain.setTargetAtTime(an?.62:0,t,an?.012:.03);if(v)bremsQ.playbackRate.setTargetAtTime(clamp(.75+v*.42,.75,2.1),t,.05)}
  if(wind){wind.gain.value=.04+.12*WET[S.wet].w;regenG.gain.value=S.wet==='regen'?.09:0}
  if((ht-=dt)<0){ht=.12;tagLicht();if(laeuft&&!offen)hud()}
  $('kurbel').setAttribute('transform',`rotate(${kw*57.3%360})`);
