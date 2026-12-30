@@ -37,11 +37,11 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #oben{position:absolute;right:12px;top:10px;display:flex;gap:8px}
 #oben button{background:#0f3438d9}
 #hilfeB[aria-pressed=true]{background:var(--schilf);color:#2b2206}
-#links{position:absolute;left:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#links{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #links button{background:#0f3438d9}
 #links button.alarm{background:var(--pose);animation:puls .5s infinite alternate}
 @keyframes puls{to{transform:scale(1.07)}}
-#rolle{position:absolute;right:14px;bottom:12px;width:158px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#rolle{position:absolute;left:14px;bottom:12px;width:158px;display:flex;flex-direction:column;align-items:center;gap:4px}
 #dial{width:150px;height:150px;touch-action:none;cursor:grab}
 #rolle label{font-size:14px;font-weight:800;text-shadow:0 1px 4px #000a;width:100%;text-align:center}
 #bremse{width:100%;height:34px;margin:0;accent-color:var(--pose);touch-action:none}
@@ -49,14 +49,14 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #mitte button{font:400 24px/1 "Lilita One",sans-serif;padding:16px 26px;border-radius:18px;box-shadow:0 4px 0 #8f2510}
 #toast{position:absolute;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:min(86vw,460px);background:#0f3438ea;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s}
 #toast.an{opacity:1}
-#helfer{position:absolute;left:12px;top:86px;width:210px;background:#0f3438d9;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+#helfer{position:absolute;right:12px;top:64px;width:210px;background:#0f3438d9;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
 #helfer p{margin:0 0 4px}
 #helfer{width:232px}#h2{font:400 21px/1.1 "Lilita One",sans-serif;color:var(--schilf)}#helfer p#h1,#helfer p#tl{color:var(--matt);margin:4px 0 0}#sicht{display:block;width:100%;height:96px;border-radius:9px;margin:6px 0}
 #tempo{position:relative;height:16px;border-radius:8px;background:#ffffff2b;margin-top:8px;overflow:hidden}#tempo i{position:absolute;top:0;bottom:0;background:#5fbf72}#tempo b{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #0f3438;transition:left .12s}
 #pfeil{position:absolute;left:50%;top:32%;transform:translateX(-50%);font:800 92px/1 system-ui,sans-serif;color:var(--schilf);text-shadow:0 3px 12px #000a}
 #hmenu{position:absolute;right:12px;top:62px;width:270px;background:#0f3438f2;border-radius:16px;padding:10px;display:grid;gap:8px;z-index:3}#hmenu button{text-align:left;line-height:1.2}#hmenu small{display:block;font-weight:500;font-size:13px;opacity:.85}#hmenu [aria-checked=true]{background:var(--schilf);color:#2b2206}
-@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dial{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#helfer{top:88px}#toast{top:auto;bottom:226px}#pfeil{top:44%}}
-@media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#toast{top:56px;max-width:370px}#links{bottom:8px;flex-flow:column wrap;max-height:170px}#rolle label{white-space:nowrap}#helfer{top:84px;font-size:13px;width:210px;padding:8px 10px}#sicht{height:72px;margin:4px 0}#h2{font-size:18px}#h1{display:none}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
+@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dial{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#helfer{top:88px;right:auto;left:12px}#toast{top:auto;bottom:226px}#pfeil{top:44%}}
+@media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#toast{top:56px;max-width:370px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#helfer{top:60px;font-size:13px;width:210px;padding:8px 10px}#sicht{height:72px;margin:4px 0}#h2{font-size:18px}#h1{display:none}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
 </style>
 <div id="hud">
   <div id="info"><span id="uhr">05:00</span><small id="tag"></small><small id="geld"></small></div>
@@ -138,10 +138,10 @@ summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:800}textarea
 #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#0b2a2ee0)}
 #start h1{font-size:clamp(44px,9vw,92px)}
 #start h2{font-size:clamp(22px,4vw,36px);color:var(--schilf);margin-top:6px}#start p{max-width:52ch;font-size:17px;margin:10px 0 18px;font-weight:700}
-#start div{display:flex;gap:10px;flex-wrap:wrap}
+#start #ver{margin-top:14px;font-size:14px;font-weight:700;color:var(--matt)}#start div{display:flex;gap:10px;flex-wrap:wrap}
 #start button{font-size:19px;padding:14px 24px}
 </style>
-<div id="start"><h1>Angel-John</h1><h2>Ein Tag am See</h2><p id="startT">Die Boote liegen still, der Tee dampft. Bau dir eine Montage, such dir einen Platz und warte auf den ersten Biss.</p><div><button class="rot" id="los" disabled>Lädt …</button></div></div>
+<div id="start"><h1>Angel-John</h1><h2>Ein Tag am See</h2><p id="startT">Die Boote liegen still, der Tee dampft. Bau dir eine Montage, such dir einen Platz und warte auf den ersten Biss.</p><div><button class="rot" id="los" disabled>Lädt …</button></div><small id="ver"></small></div>
 
 <!-- three.js r149, MIT-Lizenz, eingebettet -->
 <script>/**
@@ -248,7 +248,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;
+let S;const VERSION='1.02';
 const neu=()=>({v:1,geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:false,drill:false,koeder:false},ton:true,seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
@@ -510,7 +510,7 @@ const keschern=()=>{const r=ak(),f=r.fi;if(!f||!f.nah)return;if(!inv('kescher')&
 const simRute=(r,i,dt)=>{const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7);
  if(r.st==='flug'){r.ft+=dt/r.fd;if(r.ft>=1){r.st='wasser';r.y=0;r.L=Math.hypot(r.x-tip.x,r.z-tip.z)+.4;r.bz=g.art==='spinn'?0:rnd(3,8);const w=wurfG(g);platsch(clamp(w/50,.12,.9));ring(r.x,r.z,clamp(w/25,.35,1));if(g.art!=='spinn'&&w>30)r.bz+=4;r.ks=0;
    if(inRosen(r.x,r.z)&&g.art==='spinn'&&!A[g.kunst].kraut&&Math.random()<.6)haengt(r);
-   lehr(g.art,g.art==='pose'?'Achte auf die Pose. Taucht sie ab oder legt sie sich um: Rute mit einem schnellen Wisch nach oben reißen!':g.art==='grund'?'Achte auf die Rutenspitze. Zuckt sie nur, warte. Zieht sie durch: Anhieb nach oben!':A[g.kunst].typ==='jig'?'Lass den Köder zum Grund sinken. Dann Rute langsam anheben, absinken lassen, kurbeln.':'Kurble im Kreis unten rechts. Gleichmäßig, mit kleinen Pausen.',7)}return}
+   lehr(g.art,g.art==='pose'?'Achte auf die Pose. Taucht sie ab oder legt sie sich um: Rute mit einem schnellen Wisch nach oben reißen!':g.art==='grund'?'Achte auf die Rutenspitze. Zuckt sie nur, warte. Zieht sie durch: Anhieb nach oben!':A[g.kunst].typ==='jig'?'Lass den Köder zum Grund sinken. Dann Rute langsam anheben, absinken lassen, kurbeln.':'Kurble unten links im Kreis und führe rechts die Rute. Gleichmäßig, mit kleinen Pausen.',7)}return}
  if(r.st==='bereit')return;
  if(r.st==='drill')return drill(r,g,dt);
  let dx=r.x-tip.x,dz=r.z-tip.z,D=Math.hypot(dx,dz)||.01;const d=tiefeAt(r.x,r.z);
@@ -798,7 +798,7 @@ const frage=roh=>{let o;try{o=standAus(roh)}catch(e){$('xInfo').innerHTML='';ret
  $('xInfo').innerHTML=`<div class="warn"><p><b>Gefundener Spielstand:</b> Angeltag ${o.stat.tage}, ${eur(o.geld)}, ${o.stat.n} Fische, ${Object.keys(o.buch).length} von ${Object.keys(F).length} Arten.</p><p>Er ersetzt deinen jetzigen Stand mit ${eur(S.geld)} und ${S.stat.n} Fischen.</p><div class="chips" style="margin:0"><button id="xJa" class="rot">Diesen Stand laden</button><button id="xNein">Abbrechen</button></div></div>`;
  $('xJa').onclick=()=>{S=o;save();location.reload()};$('xNein').onclick=()=>$('xInfo').innerHTML='';$('xInfo').scrollIntoView({block:'nearest'})};
 let dl=null;try{self.claude?.use?.('downloads').then(d=>dl=d,()=>{})}catch(e){}
-const sichern=async()=>{save();const d=new Date(),name=`angel-john-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,roh=JSON.stringify({spiel:'angel-john',format:1,gesichert:d.toISOString(),stand:S},null,1);
+const sichern=async()=>{save();const d=new Date(),name=`angel-john-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,roh=JSON.stringify({spiel:'angel-john',format:1,version:VERSION,gesichert:d.toISOString(),stand:S},null,1);
  try{if(dl){await dl.save({filename:name,data:roh});return sag('Spielstand gesichert.')}
   const f=new File([roh],name,{type:'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return sag('Spielstand übergeben.')}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);sag('Der Spielstand liegt in deinen Downloads.')}
@@ -836,7 +836,7 @@ markt(){const ta=modal==='tag';kopf(ta?'Feierabend am Fischmarkt':'Fischmarkt','
  if(ta)btn('Nächster Angeltag',naechster,'rot')},
 buch(){kopf('Fangbuch');const n=Object.keys(S.buch).length;inh.innerHTML=`<p>Gefangen: ${S.stat.n}. Angeltage: ${S.stat.tage}. Entdeckt: ${n} von ${Object.keys(F).length} Arten.</p><div class="buch">${Object.keys(F).map(k=>{const b=S.buch[k];return`<div class="${b?'':'leer'}">${fischIMG(k)}<b>${b?F[k].n:'Noch nicht gefangen'}</b><small>${b?`Rekord ${nf(b.cm,1)} cm, ${kg(b.kg)}<br>Köder: ${esc(A[b.k].n)}<br>${ORTE[b.o].n}, ${esc(b.d)} · ${b.n}-mal gefangen`:''}</small></div>`}).join('')}</div><h3>Die Alten im See</h3>${RIESEN.map(r=>`<div class="li"><div><b>${S.riesen[r.id]?r.n+`, ${F[r.sp].n}, ${r.cm} cm`:r.n}</b><small>${S.riesen[r.id]?'Gefangen am '+esc(S.riesen[r.id]):r.tip}</small></div></div>`).join('')}`},
 regeln(){kopf('Regeltafel');inh.innerHTML=`<p>Orientiert an den Vorgaben für Binnengewässer in Mecklenburg-Vorpommern. Zu kleine und geschonte Fische müssen zurück. Die Fischereiaufsicht kontrolliert deine Kühlbox.</p><table><tr><th>Fisch</th><th>Mindestmaß</th><th>Schonzeit</th></tr>${Object.values(F).map(f=>`<tr><td>${f.n}</td><td>${f.mm?f.mm+' cm':'keins'}</td><td>${f.zu?'1.12. bis Ende Feb.':'keine'}</td></tr>`).join('')}</table><p class="leise" style="margin-top:12px">Nur fürs Spiel. An echten Gewässern gelten oft strengere Regeln des Vereins oder Pächters.</p>`},
-mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> seitlich wischen. <b>Auswerfen:</b> Finger nach unten ziehen, dann schnell nach oben wischen. Schwung und Richtung zählen.</p><p><b>Kurbeln:</b> unten rechts im Kreis drehen. <b>Rute führen:</b> auf dem Wasser ziehen, hoch, runter, seitlich. <b>Anhieb:</b> schneller Wisch nach oben.</p><p><b>Drill:</b> Rute hoch halten und gegen die Fluchtrichtung drücken. Kurbeln, wenn der Fisch ruht. Die Bremse muss Schnur geben, bevor sie reißt.</p><h3>Ton</h3><div class="chips"><button id="tonB" aria-pressed="${S.ton}">${S.ton?'Ton ist an':'Ton ist aus'}</button></div><h3>Spielstand</h3><p>Dein Fortschritt liegt nur in diesem Browser. Sichere ihn ab und zu als Datei, damit ziehst du auch auf ein anderes Gerät um.</p><div class="chips"><button id="xAus" class="gelb">Als JSON sichern</button><button id="xEin">JSON laden</button><button id="cNeu">Neues Spiel</button></div><input id="xDatei" type="file" accept=".json,application/json" hidden aria-label="Spielstand-Datei"><div id="xInfo"></div><details><summary>Umzug per Textcode</summary><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="chips" style="margin-top:10px"><button id="cAus">Code erzeugen</button><button id="cEin">Code laden</button></div></details>`;
+mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> seitlich wischen. <b>Auswerfen:</b> Finger nach unten ziehen, dann schnell nach oben wischen. Schwung und Richtung zählen.</p><p><b>Kurbeln:</b> mit links unten im Kreis drehen. <b>Rute führen:</b> mit rechts auf dem Wasser ziehen, hoch, runter, seitlich. <b>Anhieb:</b> schneller Wisch nach oben.</p><p><b>Drill:</b> Rute hoch halten und gegen die Fluchtrichtung drücken. Kurbeln, wenn der Fisch ruht. Die Bremse muss Schnur geben, bevor sie reißt.</p><p class="leise">Angel-John, Version ${VERSION}</p><h3>Ton</h3><div class="chips"><button id="tonB" aria-pressed="${S.ton}">${S.ton?'Ton ist an':'Ton ist aus'}</button></div><h3>Spielstand</h3><p>Dein Fortschritt liegt nur in diesem Browser. Sichere ihn ab und zu als Datei, damit ziehst du auch auf ein anderes Gerät um.</p><div class="chips"><button id="xAus" class="gelb">Als JSON sichern</button><button id="xEin">JSON laden</button><button id="cNeu">Neues Spiel</button></div><input id="xDatei" type="file" accept=".json,application/json" hidden aria-label="Spielstand-Datei"><div id="xInfo"></div><details><summary>Umzug per Textcode</summary><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="chips" style="margin-top:10px"><button id="cAus">Code erzeugen</button><button id="cEin">Code laden</button></div></details>`;
  $('tonB').onclick=()=>{S.ton=!S.ton;if(mast)mast.gain.value=S.ton?.7:0;save();mal()};
  $('cAus').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('code').value=c;$('code').select();navigator.clipboard?.writeText(c).then(()=>sag('Code kopiert.'),()=>sag('Bitte den Code von Hand kopieren.'))};
  $('cEin').onclick=()=>{try{const t=$('code').value.trim();frage(t[0]==='{'?t:decodeURIComponent(escape(atob(t))))}catch(e){sag('Dieser Code passt nicht.')}};
@@ -928,7 +928,7 @@ const schritt=dt=>{uT.value+=dt;
 
 /* ================= START ================= */
 syncRuten();setOrt();groesse();jahr();tagLicht();setB();hud();
-$('hud').hidden=true;$('los').disabled=false;$('los').textContent=hatte?'Weiter angeln':'An den See';
+$('ver').textContent='Version '+VERSION;$('hud').hidden=true;$('los').disabled=false;$('los').textContent=hatte?'Weiter angeln':'An den See';
 $('los').onclick=()=>{audio();$('start').remove();$('hud').hidden=false;laeuft=true;offen=false;hud();if(hatte)setTimeout(()=>lehr('h2','Neu: Unter „Hilfen“ schaltest du Köderführung, Drill und Köderwahl einzeln zu.',7),900);if(!hatte)setTimeout(()=>lehr('wurf','Finger auf dem Wasser nach unten ziehen, dann schnell nach oben wischen: So wirfst du aus.',8),700)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lz=performance.now()});
 requestAnimationFrame(bild);
