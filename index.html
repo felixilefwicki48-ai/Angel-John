@@ -47,16 +47,16 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #bremse{width:100%;height:34px;margin:0;accent-color:var(--pose);touch-action:none}
 #mitte{position:absolute;left:30%;bottom:22px;transform:translateX(-50%)}
 #mitte button{font:400 24px/1 "Lilita One",sans-serif;padding:16px 26px;border-radius:18px;box-shadow:0 4px 0 #8f2510}
-#toast{position:absolute;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:min(86vw,460px);background:#0f3438ea;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s}
+#toast{position:absolute;z-index:2;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(460px,100vw - 400px);background:#0f3438ea;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s}
 #toast.an{opacity:1}
-#helfer{position:absolute;right:12px;top:64px;width:210px;background:#0f3438d9;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+#helfer{position:absolute;left:12px;top:88px;width:210px;background:#0f3438d9;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
 #helfer p{margin:0 0 4px}
 #helfer{width:232px}#h2{font:400 21px/1.1 "Lilita One",sans-serif;color:var(--schilf)}#helfer p#h1,#helfer p#tl{color:var(--matt);margin:4px 0 0}#sicht{display:block;width:100%;height:96px;border-radius:9px;margin:6px 0}
 #tempo{position:relative;height:16px;border-radius:8px;background:#ffffff2b;margin-top:8px;overflow:hidden}#tempo i{position:absolute;top:0;bottom:0;background:#5fbf72}#tempo b{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #0f3438;transition:left .12s}
 #pfeil{position:absolute;left:50%;top:32%;transform:translateX(-50%);font:800 92px/1 system-ui,sans-serif;color:var(--schilf);text-shadow:0 3px 12px #000a}
 #hmenu{position:absolute;right:12px;top:62px;width:270px;background:#0f3438f2;border-radius:16px;padding:10px;display:grid;gap:8px;z-index:3}#hmenu button{text-align:left;line-height:1.2}#hmenu small{display:block;font-weight:500;font-size:13px;opacity:.85}#hmenu [aria-checked=true]{background:var(--schilf);color:#2b2206}
-@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dial{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#helfer{top:88px;right:auto;left:12px}#toast{top:auto;bottom:226px}#pfeil{top:44%}}
-@media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#toast{top:56px;max-width:370px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#helfer{top:60px;font-size:13px;width:210px;padding:8px 10px}#sicht{height:72px;margin:4px 0}#h2{font-size:18px}#h1{display:none}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
+@media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dial{width:130px;height:130px}#mitte{bottom:210px;left:50%}#toast{top:92px}#toast{top:auto;bottom:226px;max-width:86vw}#pfeil{top:44%}}
+@media(max-height:430px){#rolle{width:130px;bottom:6px}#dial{width:118px;height:118px}#bremse{height:26px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#toast{font-size:14px;line-height:1.3;padding:7px 12px}#helfer{top:84px;font-size:13px;line-height:1.25;width:296px;padding:7px 9px;display:grid;grid-template-columns:minmax(0,1fr) 122px;column-gap:9px}#helfer #h2,#helfer #h3{grid-column:1;margin:0}#helfer.ohne #h2,#helfer.ohne #h3{grid-column:1/-1}#helfer #tl{display:none}#tempo{grid-column:1/-1;height:13px;margin-top:5px}#helfer p#h1{grid-column:1/-1;margin:3px 0 0}#sicht{height:56px;margin:0;grid-column:2;grid-row:1/3}#h2{font-size:18px}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
 </style>
 <div id="hud">
   <div id="info"><span id="uhr" role="button" tabindex="0" aria-label="Datum und Uhrzeit einstellen">05:00</span><small id="tag"></small><small id="geld"></small></div>
@@ -249,7 +249,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.03';
+let S;const VERSION='1.04';
 const neu=()=>({v:1,geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:false,drill:false,koeder:false},ton:true,seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
@@ -593,7 +593,7 @@ const hud=()=>{const r=ak(),g=arg(),m=Math.floor(S.min/5)*5;txt('uhr',String(Mat
  zeig('bFutter',inv('futter')>0&&r.st!=='drill');zeig('bEin',r.st==='wasser'&&!r.park);txt('bEin',r.ein?'Halt':'Einholen');zeig('bKapp',r.st==='haenger');zeig('bKescher',!!(r.fi&&r.fi.nah&&!r.park));
  const we=r.st==='wasser',dr=r.st==='drill',sp=g.art==='spinn',zF=S.h.fuehr&&we&&!r.park,zD=S.h.drill&&dr&&!r.park,ec=inv('echo')&&(we||dr);zeig('helfer',!!(zF||zD||ec));let pf='';
  if(zF||zD||ec){let a=null;if(zF)a=leitF(r,g);if(zD)a=leitD(r,g);const n=uT.value;if(a){if(!r.an||r.an[0]!==a[0]&&(n-r.anT>.5||/!/.test(a[0])||n<r.anT)){r.anT=n;r.an=a}else if(r.an[0]===a[0])r.an=a;a=r.an;pf=zD?a[2]||'':''}zeig('h2',!!a);zeig('h3',!!a);if(a){txt('h2',a[0]);txt('h3',a[1])}
-  const l=A[g.kunst],ku=zF&&sp&&(l.typ==='kurbel'||l.typ==='blink');zeig('sicht',zF&&sp);if(zF&&sp)sicht(r,g);zeig('tempo',zD||ku);zeig('tl',zD||ku);
+  const l=A[g.kunst],ku=zF&&sp&&(l.typ==='kurbel'||l.typ==='blink');zeig('sicht',zF&&sp);$('helfer').classList.toggle('ohne',!(zF&&sp));if(zF&&sp)sicht(r,g);zeig('tempo',zD||ku);zeig('tl',zD||ku);
   if(ku){$('tz').style.cssText=`left:${(l.v-l.w*.7)/2*100}%;width:${l.w*1.4/2*100}%`;$('tn').style.left=clamp(r.vA/2,.01,.99)*100+'%';txt('tl','Tempo: im grünen Bereich halten')}
   if(zD){const q=r.T/trag(g);$('tz').style.cssText='left:12%;width:60%';$('tn').style.left=clamp(q,.01,.99)*100+'%';txt('tl',`Schnurspannung, Kraft des Fisches ${Math.round(r.fi.st*100)} %`)}
   zeig('h1',ec);if(ec)txt('h1',`Echolot: ${nf(tiefeAt(r.x,r.z),1)} m tief`+(we?(r.sum||0)<.25?', kaum Fisch':r.sum<.9?', einzelne Fische':', viel Fisch':''))}
