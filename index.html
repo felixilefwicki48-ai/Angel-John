@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:dark;--see:#0f3438;--see2:#17474b;--see3:#235d60;--hell:#f6f1e0;--matt:#b9cfc9;--pose:#f2512c;--schilf:#edc254;--john:#9c2f22}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0f3438;color:var(--hell);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:var(--b,100%);height:var(--h,100%);position:relative;overflow:hidden;overscroll-behavior:none;background:#0f3438;color:var(--hell);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;background:var(--see3);min-height:44px;padding:8px 14px;font-weight:800}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--schilf);outline-offset:2px}
@@ -21,7 +21,7 @@ button.rot{background:var(--pose);color:#fff}
 button.gelb{background:var(--schilf);color:#2b2206}
 h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-height:1.08;margin:0}
 [hidden]{display:none!important}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -29,7 +29,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 <canvas id="c" aria-label="Blick auf den See"></canvas>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:absolute;inset:0;pointer-events:none}
 #hud button,#hud input,#dial{pointer-events:auto}
 #info{position:absolute;left:12px;top:10px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 4px #0009;font-weight:800}
 #uhr{pointer-events:auto;cursor:pointer;align-self:flex-start;font:400 28px/1 "Lilita One",sans-serif}
@@ -84,7 +84,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 </div>
 
 <style>
-#ov{position:fixed;inset:0;background:#06181bb8;display:flex;align-items:center;justify-content:center;padding:10px}
+#ov{position:absolute;inset:0;background:#06181bb8;display:flex;align-items:center;justify-content:center;padding:10px}
 #pan{width:min(980px,100%);height:min(720px,100%);background:var(--see);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 #kopf{padding:14px 16px 10px;display:flex;gap:12px;align-items:center;background:var(--kf,var(--see2))}
 #kopf h2{font-size:clamp(24px,4vw,36px);flex:1}
@@ -136,7 +136,7 @@ summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:800}textarea
 </section></div>
 
 <style>
-#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#0b2a2ee0)}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#0b2a2ee0)}
 #start h1{font-size:clamp(44px,9vw,92px)}
 #start h2{font-size:clamp(22px,4vw,36px);color:var(--schilf);margin-top:6px}#start p{max-width:52ch;font-size:17px;margin:10px 0 18px;font-weight:700}
 #start #ver{margin-top:14px;font-size:14px;font-weight:700;color:var(--matt)}#start div{display:flex;gap:10px;flex-wrap:wrap}
@@ -249,7 +249,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.08';
+let S;const VERSION='1.09';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const neu=()=>({v:1,id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
@@ -639,7 +639,8 @@ const pUp=e=>{if(!ptr||e.pointerId!==ptr.id)return;const r=ak(),p=ptr;ptr=null;i
  if(r.st==='bereit'&&p.gest==='wurf'&&!r.park){const n=e.timeStamp,a=hist.find(h=>n-h[0]<130)||hist[0],dt=Math.max(16,n-a[0]),vy=(a[2]-e.clientY)/dt*1000/innerHeight,vx=(e.clientX-a[1])/dt*1000/innerHeight;r.lade=0;
   if(vy>.45){r.schwung=1;auswerfen(clamp(vy/3.4,.12,1)*(.6+.4*(p.lad||0)),clamp(Math.atan2(vx,vy),-.6,.6))}else if(p.lad>.2)sag('Erst nach unten ziehen, dann schnell nach oben wischen.')}
  if(r.st!=='drill')r.ziel=0,r.zside=0};
-cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
+cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);cv.addEventListener('lostpointercapture',e=>{if(ptr&&e.pointerId===ptr.id){const r=ak();ptr=null;r.lade=0;if(r.st!=='drill')r.ziel=r.zside=0}});
+const loslassen=()=>{ptr=null;kp=null;hist.length=0;const r=ak();if(r){r.lade=0;if(r.st!=='drill')r.ziel=r.zside=0}};
 // Kurbel
 let kw=0,kp=null,ka=0;const dial=$('dial');
 const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klS+=u;audio();
@@ -984,7 +985,12 @@ const tagLicht=()=>{const h=stunde()%24,a=sonneAuf(),u=sonneUnter(),e=clamp(h>=a
 
 /* ================= SCHLEIFE ================= */
 let pm=1.75;const groesse=()=>{const w=innerWidth,h=innerHeight,p=Math.min(devicePixelRatio||1,pm);ren.setPixelRatio(p);ren.setSize(w,h,false);cam.aspect=w/h;const k=.5;rt.setSize(Math.round(w*p*k),Math.round(h*p*k));waU.res.value.set(w*p,h*p)};
-addEventListener('resize',groesse);
+// Nach dem Drehen meldet das iPhone die neuen Maße teils verspätet: mehrfach nachmessen, Berührungen lösen, Ebenen neu aufbauen
+let lageB=0,lageH=0,lageQ=null;const messen=()=>{const b=innerWidth,h=innerHeight,quer=b>h,e=document.activeElement;if(/^(INPUT|TEXTAREA)$/.test(e?.tagName)&&e.type!=='range'&&quer===lageQ)return;
+ const neuG=b!==lageB||h!==lageH,dreh=lageQ!==null&&quer!==lageQ;lageB=b;lageH=h;lageQ=quer;const d=document.documentElement;d.style.setProperty('--b',b+'px');d.style.setProperty('--h',h+'px');if(scrollX||scrollY||d.scrollTop||document.body.scrollTop){scrollTo(0,0);d.scrollTop=document.body.scrollTop=0}
+ if(dreh)loslassen();if(neuG){groesse();for(const i of['hud','ov']){const x=$(i);if(x.hidden)continue;const y=i==='ov'?inh.scrollTop:0;x.style.display='none';void x.offsetHeight;x.style.display='';if(y)inh.scrollTop=y}}};
+let messT=[];const gedreht=()=>{messT.forEach(clearTimeout);messen();messT=[60,200,450,900,1600].map(t=>setTimeout(messen,t))};
+for(const t of['resize','orientationchange','pageshow'])addEventListener(t,gedreht);screen.orientation?.addEventListener?.('change',gedreht);
 const kl=[new T3.Plane(V(0,-1,0),.02)],keine=[];
 let al=0,ht=0,amb=3,lz=performance.now(),st0=0,fn=0;
 const zeichneRute=(r,i,dt)=>{const g=rg(i),o=r.m,ru=A[g.rute],imH=r.park||i!==akt,wa=basis.th+(imH?0:yaw),fw=vorw(wa),re=V(Math.cos(wa),0,Math.sin(wa)),hoch=cam.aspect<1;
@@ -1040,7 +1046,7 @@ const schritt=dt=>{uT.value+=dt;
  wasser.visible=vorn.visible=false;ruten.forEach(q=>q.m.g.visible=false);welt.scale.y=-1;ren.clippingPlanes=kl;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);ren.clippingPlanes=keine;welt.scale.y=1;wasser.visible=vorn.visible=true;ruten.forEach(q=>q.m.g.visible=true);ren.render(scene,cam)};
 
 /* ================= START ================= */
-syncRuten();setOrt();groesse();jahr();tagLicht();setB();hud();
+syncRuten();setOrt();groesse();messen();jahr();tagLicht();setB();hud();
 $('ver').textContent='Version '+VERSION;$('hud').hidden=true;$('los').disabled=false;$('los').textContent=hatte?'Weiter angeln':'An den See';
 $('los').onclick=()=>{audio();$('start').remove();$('hud').hidden=false;S.h={fuehr:true,drill:true,koeder:true};laeuft=true;offen=false;hud();if(hatte)setTimeout(()=>lehr('hi','Alle Hilfen sind an. Oben unter „Hilfen“ kannst du sie einzeln ausschalten.',6),900);if(!hatte)setTimeout(()=>lehr('wurf','Finger auf dem Wasser nach unten ziehen, dann schnell nach oben wischen: So wirfst du aus.',8),700)};
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();ac?.suspend?.()}else{lz=performance.now();if(laeuft)ac?.resume?.()}});
