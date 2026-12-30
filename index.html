@@ -249,11 +249,17 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.04';
-const neu=()=>({v:1,geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:false,drill:false,koeder:false},ton:true,seen:{},futter:{},stat:{n:0,tage:1}});
+let S;const VERSION='1.06';
+const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
+const neu=()=>({v:1,id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:false,drill:false,koeder:false},ton:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Fänge mehrerer Geräte: S.buch, S.riesen, S.stat enthalten nur die eigenen. S.fern[Gerät] hält den letzten
+   bekannten Beitrag jedes anderen Geräts. Angezeigt wird immer die Summe, darum zählt nichts doppelt. */
+const eigen=s=>({n:s.stat.n,tage:s.stat.tage,buch:s.buch,riesen:s.riesen}),beitr=s=>[eigen(s),...Object.values(s.fern||{})];
+const gBuch=(s=S)=>{const o={};for(const b of beitr(s))for(const k in b.buch){const x=b.buch[k],a=o[k];o[k]=a?{...(x.cm>a.cm?x:a),n:a.n+x.n}:{...x}}return o};
+const gStat=(s=S)=>beitr(s).reduce((a,b)=>({n:a.n+b.n,tage:a.tage+b.tage}),{n:0,tage:0}),gRiesen=(s=S)=>Object.assign({},...beitr(s).map(b=>b.riesen).reverse());
+const save=()=>{if(!S.id)S.id=neuId();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 self.claude?.hot?.snapshot?.(()=>{save();return{}});
 const inv=i=>S.inv[i]||0,take=(i,n=1)=>{S.inv[i]=Math.max(0,inv(i)-n)};
 const datum=()=>new Date(2027,4,1+S.tag*7+(S.vers||0)),monat=()=>datum().getMonth()+1,stunde=()=>S.min/60,datS=()=>datum().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'});
@@ -266,9 +272,80 @@ const gewicht=(sp,cm)=>F[sp].K*cm**3/1e5,boxKg=()=>S.box.reduce((a,f)=>a+f.kg,0)
 const verboten=f=>f.cm<F[f.sp].mm||(F[f.sp].zu||[]).includes(f.mo||monat());
 
 /* ================= TON ================= */
-let ac,mast,wind,regenG,bremsQ,bremsG,bremsT=0;
+/* Klänge für Angel-John: alles wird im Browser erzeugt, keine Aufnahmen, keine fremden Melodien */
+const KL=(()=>{const KL={};
+KL.rauschen=c=>{if(c._r)return c._r;const b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return c._r=b};
+// Schleifgeräusch der Rolle. tempo(v) = Umdrehungen pro Sekunde
+KL.rolle=(c,ziel,art)=>{
+ const P={ // Rauschbänder [Hz, Güte, Pegel], Schwebung [Hz je Umdrehung, Tiefe], Schwung je Umdrehung
+  seide:{b:[[1150,.8,.5],[2300,1.1,.2]],am:[0,0],hub:[1,.28],vol:.34},
+  werk:{b:[[430,1.1,.95],[1500,2.2,.3]],am:[27,.55],hub:[1,.15],vol:.42},
+  schnur:{b:[[3100,1.3,.42],[620,.8,.35]],am:[0,0],hub:[2,.5],vol:.34}}[art];
+ const n=c.createBufferSource();n.buffer=KL.rauschen(c);n.loop=true;const mix=c.createGain(),am=c.createGain(),hub=c.createGain(),aus=c.createGain();aus.gain.value=0;
+ const fs=P.b.map(([f,q,g])=>{const b=c.createBiquadFilter(),v=c.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=q;v.gain.value=g;n.connect(b).connect(v).connect(mix);return[b,f]});
+ const lfo=(z,t)=>{const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=1;g.gain.value=0;o.connect(g).connect(z.gain);o.start();return[o,g]},A=lfo(am,'triangle'),H=lfo(hub,'sine');
+ mix.connect(am).connect(hub).connect(aus).connect(ziel);n.start();
+ return{tempo(v,t=c.currentTime){v=Math.min(4,Math.max(0,v));const l=v<.04?0:P.vol*Math.min(1,.35+v*.5);aus.gain.setTargetAtTime(l,t,v<.04?.07:.045);if(!l)return;for(const[b,f]of fs)b.frequency.setTargetAtTime(f*(.72+.22*Math.min(2.5,v)),t,.08);
+  A[0].frequency.setTargetAtTime(Math.max(1,P.am[0]*v),t,.05);A[1].gain.setTargetAtTime(P.am[1],t,.05);H[0].frequency.setTargetAtTime(Math.max(.2,P.hub[0]*v),t,.05);H[1].gain.setTargetAtTime(P.hub[1],t,.05)}}};
+// Bremse: das Ratschen aus Version 1.04, unverändert
+KL.bremse=(c,ziel)=>{const sr=c.sampleRate,N=24,q=c.createBuffer(1,sr,sr),e=q.getChannelData(0),W=Math.PI*2;for(let k=0;k<N;k++){const o=Math.floor(k*sr/N),a=.85+.15*Math.sin(k*2.1);for(let i=0;i<sr*.022&&o+i<sr;i++){const t=i/sr;e[o+i]+=a*Math.exp(-t*230)*(.55*Math.sin(W*2350*t)+.35*Math.sin(W*3720*t)+.4*(Math.random()*2-1))}}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=q;s.loop=true;g.gain.value=0;s.connect(g).connect(ziel);s.start();return{tempo(v,t=c.currentTime){g.gain.setTargetAtTime(v>0?.62:0,t,v>0?.012:.03);if(v>0)s.playbackRate.setTargetAtTime(Math.min(2.1,Math.max(.75,.75+v*.42)),t,.05)}}};
+
+KL.abroll=(c,ziel,d,kraft)=>{const t=c.currentTime+.01,n=c.createBufferSource(),am=c.createGain(),g=c.createGain(),o=c.createOscillator(),q=c.createGain(),v=.2+.16*kraft;n.buffer=KL.rauschen(c);n.loop=true;
+ for(const[f0,f1,gu,p]of[[2700,1250,1,.6],[5200,2600,1.2,.2],[620,380,.9,.4]]){const b=c.createBiquadFilter(),w=c.createGain();b.type='bandpass';b.Q.value=gu;b.frequency.setValueAtTime(f0*(.8+.3*kraft),t);b.frequency.exponentialRampToValueAtTime(f1,t+d);w.gain.value=p;n.connect(b).connect(w).connect(am)}
+ am.gain.value=.68;o.type='triangle';o.frequency.setValueAtTime(30+14*kraft,t);o.frequency.exponentialRampToValueAtTime(8,t+d);q.gain.setValueAtTime(.2,t);q.gain.linearRampToValueAtTime(.34,t+d);o.connect(q).connect(am.gain);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.22,d*.25));g.gain.linearRampToValueAtTime(v*.3,t+d);g.gain.linearRampToValueAtTime(0,t+d+.12);am.connect(g).connect(ziel);n.start(t,Math.random()*2);o.start(t);n.stop(t+d+.2);o.stop(t+d+.2);
+ // Rute schwingt durch: tiefer, sanfter Luftzug
+ const l=c.createBufferSource(),b=c.createBiquadFilter(),h=c.createGain();l.buffer=n.buffer;b.type='bandpass';b.Q.value=1.3;b.frequency.setValueAtTime(260,t);b.frequency.linearRampToValueAtTime(520,t+.16);b.frequency.linearRampToValueAtTime(240,t+.42);h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(.13+.1*kraft,t+.15);h.gain.linearRampToValueAtTime(0,t+.44);l.connect(b).connect(h).connect(ziel);l.start(t,Math.random()*2);l.stop(t+.5)};
+
+/* ---------- Musik ---------- */
+const hz=m=>440*2**((m-69)/12);
+KL.hall=c=>{if(c._h)return c._h;const s=c.sampleRate,n=s*3.4,b=c.createBuffer(2,n,s);for(let k=0;k<2;k++){const d=b.getChannelData(k);let l=0;for(let i=0;i<n;i++){const t=i/s,a=.55-.42*Math.min(1,t/2);l+=((Math.random()*2-1)-l)*a;d[i]=l*Math.exp(-t*1.75)*Math.min(1,t/.012)}}return c._h=b};
+KL.saite=(c,m)=>{c._s=c._s||{};if(c._s[m])return c._s[m];const s=c.sampleRate,f=hz(m),N=Math.round(s/f+.5),L=Math.floor(s*3.2),b=c.createBuffer(1,L,s),d=b.getChannelData(0),r=new Float32Array(N);let l=0,mw=0;for(let i=0;i<N;i++){l+=((Math.random()*2-1)-l)*.42;r[i]=l;mw+=l/N}const p=Math.floor(N*.19),z=r.slice();for(let i=0;i<N;i++)r[i]=(z[i]-mw)-(z[(i+N-p)%N]-mw)*.75;
+ let j=0,mx=0;const da=.9985-.0011*Math.max(0,(m-50)/24);for(let i=0;i<L;i++){const k=(j+1)%N,v=r[j];d[i]=v;mx=Math.max(mx,Math.abs(v));r[j]=(v*.5+r[k]*.5)*da;j=k}for(let i=0;i<L;i++)d[i]*=.8/mx*Math.min(1,(L-i)/(s*.3));return c._s[m]={b,r:f*(N-.5)/s}};
+const INS={
+ cello(c,z,t,m,d,v){const f=hz(m),lp=c.createBiquadFilter(),g=c.createGain(),vb=c.createOscillator(),vg=c.createGain();lp.type='lowpass';lp.Q.value=.5;lp.frequency.setValueAtTime(420,t);lp.frequency.linearRampToValueAtTime(980,t+d*.5);lp.frequency.linearRampToValueAtTime(480,t+d);vb.frequency.value=5.1;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.005,t+Math.min(d,1));vb.connect(vg);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.13,t+Math.min(.45,d*.35));g.gain.linearRampToValueAtTime(v*.1,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d+.35);for(const k of[-4,4]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=k;vg.connect(o.frequency);o.connect(lp);o.start(t);o.stop(t+d+.4)}lp.connect(g).connect(z);vb.start(t);vb.stop(t+d+.4)},
+ glocke(c,z,t,m,d,v){const f=hz(m);[[1,.15,4],[2.76,.035,1.9],[5.4,.012,.8]].forEach(([k,a,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.01);g.gain.exponentialRampToValueAtTime(.0002,t+l);o.connect(g).connect(z);o.start(t);o.stop(t+l+.05)})},
+ klavier(c,z,t,m,d,v){const f=hz(m),lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(900+v*1900,t);lp.frequency.exponentialRampToValueAtTime(500,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.26,t+.012);g.gain.exponentialRampToValueAtTime(v*.1,t+.5);g.gain.exponentialRampToValueAtTime(.0004,t+4.2);[[1,1],[2.001,.34],[3.004,.13],[4.01,.05]].forEach(([k,a])=>{const o=c.createOscillator(),q=c.createGain();o.frequency.value=f*k;q.gain.value=a;o.connect(q).connect(lp);o.start(t);o.stop(t+4.3)});lp.connect(g).connect(z)},
+ flaeche(c,z,t,m,d,v){const g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=.4;lp.frequency.setValueAtTime(320,t);lp.frequency.linearRampToValueAtTime(780,t+d*.5);lp.frequency.linearRampToValueAtTime(340,t+d+1.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.055,t+Math.min(2.2,d*.45));g.gain.setValueAtTime(v*.055,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d+1.8);for(const k of[-6,5]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=k;o.connect(lp);o.start(t);o.stop(t+d+1.9)}lp.connect(g).connect(z)},
+ gitarre(c,z,t,m,d,v){const a=KL.saite(c,m),s=c.createBufferSource(),g=c.createGain(),lp=c.createBiquadFilter(),k=c.createBiquadFilter();s.buffer=a.b;s.playbackRate.value=a.r;lp.type='lowpass';lp.frequency.value=1500+v*2300;k.type='peaking';k.frequency.value=205;k.Q.value=1.1;k.gain.value=4;g.gain.setValueAtTime(v*.5,t);g.gain.setValueAtTime(v*.5,t+d);g.gain.setTargetAtTime(0,t+d,.18);s.connect(lp).connect(k).connect(g).connect(z);s.start(t);s.stop(t+d+1.2)},
+ kalimba(c,z,t,m,d,v){const f=hz(m);[[1,.34,1.7],[2.0,.05,.7],[5.4,.045,.12]].forEach(([k,a,l])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*v,t+.004);g.gain.exponentialRampToValueAtTime(.0003,t+l);o.connect(g).connect(z);o.start(t);o.stop(t+l+.05)})},
+ floete(c,z,t,m,d,v){const f=hz(m),g=c.createGain(),vb=c.createOscillator(),vg=c.createGain();vb.frequency.value=4.7;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.0055,t+Math.min(d,.9)+.05);vb.connect(vg);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.13,t+.13);g.gain.linearRampToValueAtTime(v*.105,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d+.22);[[1,1],[2,.16],[3,.07]].forEach(([k,a])=>{const o=c.createOscillator(),q=c.createGain();o.frequency.setValueAtTime(f*k*.988,t);o.frequency.exponentialRampToValueAtTime(f*k,t+.09);vg.connect(o.frequency);q.gain.value=a;o.connect(q).connect(g);o.start(t);o.stop(t+d+.3)});const n=c.createBufferSource(),b=c.createBiquadFilter(),q=c.createGain();n.buffer=KL.rauschen(c);b.type='bandpass';b.frequency.value=f*2;b.Q.value=2.5;q.gain.value=.16;n.connect(b).connect(q).connect(g);n.start(t,Math.random()*2);n.stop(t+d+.3);vb.start(t);vb.stop(t+d+.3);g.connect(z)}};
+// Stück = Tempo, Länge in Takten (4/4) und Töne je Takt: [Instrument, Schlag, Ton, Dauer in Schlägen, Stärke]
+const w=(...a)=>a;
+const STUECKE={
+abend:{name:'Abendrot',bpm:86,schl:3,takte:32,hall:.4,pegel:.84,takt(n){const i=n%16,B=[41,38,46,48,41,45,46,48,38,45,46,45,43,48,41,41][i],R=[[57,60],[57,60],[58,62],[55,64],[57,60],[60,64],[58,62],[58,64],[57,65],[57,60],[58,62],[60,65],[58,62],[58,64],[57,60],[57,60]][i],o=[['klavier',0,B,3,.5]];for(const b of[1,2])for(const m of R)o.push(['klavier',b,m,1,.23]);
+  const M=[[w(0,69,2),w(2,72,1)],[w(0,77,2),w(2,76,1)],[w(0,74,2),w(2,70,1)],[w(0,72,3)],[w(0,69,1),w(1,72,1),w(2,77,1)],[w(0,76,2),w(2,72,1)],[w(0,74,1),w(1,77,1),w(2,81,1)],[w(0,79,3)],[w(0,81,2),w(2,77,1)],[w(0,76,2),w(2,72,1)],[w(0,74,2),w(2,70,1)],[w(0,69,3)],[w(0,70,1),w(1,74,1),w(2,79,1)],[w(0,76,2),w(2,74,1)],[w(0,77,3)],[]][i];M.forEach(([b,m,d])=>o.push(['klavier',b,m,d,.62]));
+  if(n%32>=16)o.push(['cello',0,[57,53,58,55,57,60,58,58,53,57,58,57,58,55,53,53][i],2.85,.6]);return o}},
+regen:{name:'Sommerregen',bpm:64,takte:16,hall:.45,pegel:1.15,takt(n){const i=n%8,A=[[40,47,54,59,67],[48,55,59,64,67],[43,50,55,59,62],[50,57,62,64,69],[40,47,54,59,67],[45,52,55,60,64],[48,55,59,62,64],[47,54,57,62,66]][i],o=[];[0,2,3,4,3,2].forEach((s,j)=>o.push(['gitarre',j*2/3,A[s],j?1.3:2.6,j?.42:.72]));
+  const T=[76,79,81,83,86,88,83,79],z=q=>{const x=Math.sin(q*91.7+n*17.3)*4375.5;return x-Math.floor(x)};for(let j=0;j<5;j++)if(z(j)>.42)o.push(['kalimba',Math.floor(z(j+9)*12)/3,T[Math.floor(z(j+20)*8)],1,.22+.22*z(j+30)]);
+  const M={8:[w(0,71,1.6),w(1.67,74,2)],9:[w(0,76,3.4)],10:[w(0,74,1.3),w(1.33,71,2.4)],11:[w(0,69,3.4)],12:[w(0,67,1.6),w(1.67,71,2)],13:[w(0,72,2),w(2,76,1.7)],14:[w(0,74,1.3),w(1.33,71,2.3)],15:[w(0,69,1.3),w(1.33,66,2.2)]}[n%16]||[];M.forEach(([b,m,d])=>o.push(['floete',b,m,d,.55]));return o}},
+sterne:{name:'Sternenklar',bpm:50,takte:16,hall:.75,pegel:1.0,takt(n){const k=Math.floor(n/2)%4,A=[[45,52,59,64,67],[41,48,55,57,64],[38,50,57,60,65],[40,47,55,59,62]][k],o=[];if(n%2===0){for(const m of A)o.push(['flaeche',0,m,8,.72]);o.push(['klavier',0,A[0],4,.42])}
+  const G=[[w(1,88),w(3,83)],[w(1.5,81)],[w(1,84),w(3.5,88)],[w(2,79)],[w(1,81),w(3,77)],[w(2,76)],[w(1,83),w(2.5,86)],[w(1,79)]][n%8];G.forEach(([b,m])=>o.push(['glocke',b,m,4,.6]));
+  const M={4:[w(0,69,2.6),w(3,67,.9)],5:[w(0,64,3.5)],6:[w(0,67,1.8),w(2,71,1.8)],7:[w(0,69,3.4)],10:[w(0,72,2),w(2,71,1.8)],11:[w(0,67,3.4)],12:[w(0,69,2.6),w(3,65,.9)],13:[w(0,64,3.4)]}[n%16]||[];M.forEach(([b,m,d])=>o.push(['cello',b,m-12,d,.62]));return o}},
+nebel:{name:'Morgennebel',bpm:56,takte:16,hall:.55,pegel:1.0,takt(n){const k=Math.floor(n/2)%4,o=[],A=[[38,50,57,61,66],[35,47,57,62,66],[31,47,55,62,66],[33,45,57,59,64]][k];
+  const M=[[w(0,78),w(1.5,76),w(3,69),w(5,74)],[w(0,74),w(2,71),w(3.5,66),w(6,69)],[w(0,71),w(1.5,74),w(3,78),w(5.5,76)],[w(0,76),w(2,71),w(4,69)],[w(.5,81),w(2,78),w(4,76),w(6.5,74)],[w(1,78),w(3,74),w(5,71)],[w(0,79),w(1.5,78),w(3,74),w(5,71)],[w(0,71),w(1.5,76),w(4,69)]][Math.floor(n/2)%8];
+  if(n%2===0){for(const m of A.slice(1))o.push(['flaeche',0,m,8,.8]);o.push(['klavier',0,A[0]+12,4,.5]);M.filter(q=>q[0]<4).forEach(([b,m])=>o.push(['klavier',b,m,3,.62]))}else{o.push(['klavier',0,A[2],4,.36]);M.filter(q=>q[0]>=4).forEach(([b,m])=>o.push(['klavier',b-4,m,3,.55]))}return o}},
+feuer:{name:'Am Lagerfeuer',bpm:74,takte:16,hall:.22,pegel:1.08,takt(n){const G=[43,50,55,59,67],E=[40,47,55,59,67],C=[48,55,60,62,67],D=[50,57,62,66,69],a=[45,52,55,60,64],ak=[G,E,C,D,G,a,C,D,G,E,C,D,a,C,G,D][n%16],o=[],mu=[0,3,2,4,1,3,2,3];
+  mu.forEach((s,i)=>o.push(['gitarre',i*.5,ak[s],s<2?2:1.4,(i===0?.8:s<2?.58:.42)]));
+  const M={4:[w(0,74,1.5),w(1.5,71,1),w(2.5,69,1.4)],5:[w(0,72,2),w(2,71,1),w(3,69,1)],6:[w(0,67,3)],7:[w(1,69,1),w(2,66,2)],8:[w(0,71,1.5),w(1.5,74,2.4)],9:[w(0,79,1.5),w(1.5,76,1),w(2.5,74,1.4)],10:[w(0,72,1),w(1,74,1),w(2,76,2)],11:[w(0,74,3)],14:[w(0,71,1),w(1,69,1),w(2,67,2)]}[n%16]||[];M.forEach(([b,m,d])=>o.push(['gitarre',b,m,d,.72]));return o}},
+wind:{name:'Schilfwind',bpm:78,takte:16,hall:.42,pegel:.8,takt(n){const k=Math.floor(n/2)%4,Ak=[[45,52,57,60],[41,48,57,60],[48,52,55,64],[43,50,55,59]][k],K=[[69,76,72,79,76,72],[65,72,69,76,72,69],[67,76,72,79,76,72],[67,74,71,79,74,71]][k],o=[],R=n%2?[0,1,1.5,2.5,3]:[0,.5,1.5,2,3,3.5];
+  if(n%2===0)Ak.forEach(m=>o.push(['flaeche',0,m,8,.55]));R.forEach((b,i)=>o.push(['kalimba',b,K[(i+(n%2?2:0))%6],1,i?.58:.8]));
+  const M={2:[w(0,76,2.6),w(3,74,.9)],3:[w(0,72,3.4)],4:[w(0,79,2),w(2,76,1.8)],5:[w(0,74,1),w(1,76,2.6)],6:[w(0,74,3.6)],8:[w(1,81,2.6)],9:[w(0,79,1),w(1,76,2.6)],10:[w(0,77,2),w(2,76,1),w(3,74,1)],11:[w(0,72,3.6)],12:[w(0,76,1.5),w(1.5,79,2.2)],13:[w(0,76,1),w(1,74,1),w(2,72,2)],14:[w(0,71,1.5),w(1.5,74,2.3)],15:[w(0,69,3.2)]}[n%16]||[];M.forEach(([b,m,d])=>o.push(['floete',b,m,d*.96,.75]));return o}}};
+KL.musik=(c,ziel,name)=>{const p=STUECKE[name],sch=60/p.bpm,tro=c.createGain(),na=c.createGain(),h=c.createConvolver(),aus=c.createGain();h.buffer=KL.hall(c);tro.gain.value=p.pegel;na.gain.value=p.hall;aus.gain.value=1;tro.connect(aus);tro.connect(na).connect(h).connect(aus);aus.connect(ziel);
+ return{p,aus,takt(n,t){for(const[i,b,m,d,v]of p.takt(n))INS[i](c,tro,Math.max(t,t+b*sch+(i==='flaeche'?0:(Math.random()-.5)*.018)),m,d*sch,v*(.92+Math.random()*.16))},dauer:(p.schl||4)*sch}};KL.stuecke=STUECKE;KL.INS=INS;return KL})();
+
+let ac,mast,wind,regenG,bremsQ,bremsG,bremsT=0,rolleT,musB,klS=0,klV=0;
+const pegel=()=>{if(!ac)return;const t=ac.currentTime;mast.gain.setTargetAtTime(S.ton?(S.laut/70)**1.6*.7:0,t,.05);musB.gain.setTargetAtTime(S.mus.an?(S.mus.laut/60)**1.6*.9:0,t,.25)};
+// Musik: eingeschaltete Stücke in zufälliger Folge, dazwischen eine kurze Pause nur mit dem See
+let mu=null,muAlt='',muAb=0;
+const muWahl=()=>{const l=Object.keys(KL.stuecke).filter(k=>!S.mus.aus.includes(k));const o=l.filter(k=>k!==muAlt);return(o.length?o:l)[Math.random()*(o.length||l.length)|0]};
+const muStopp=(d=.5)=>{if(!mu)return;const m=mu.m;m.aus.gain.setTargetAtTime(0,ac.currentTime,d);setTimeout(()=>m.aus.disconnect(),d*7000);mu=null};
+const muStart=k=>{if(!ac||!k)return;muStopp();muAlt=k;const m=KL.musik(ac,musB,k),r=Math.max(1,Math.round(120/(m.dauer*m.p.takte)));mu={k,m,n:0,t:ac.currentTime+.3,ende:m.p.takte*r}};
+setInterval(()=>{if(!ac||ac.state!=='running'||!laeuft)return;const j=ac.currentTime;if(!S.mus.an)return muStopp();if(!mu){if(j>muAb)muStart(muWahl());return}
+ while(mu&&mu.t<j+1.6){if(mu.n>=mu.ende){const m=mu.m;setTimeout(()=>m.aus.disconnect(),9000);muAb=mu.t+rnd(9,16);mu=null;break}if(mu.t<j-.5)mu.t=j+.1;mu.m.takt(mu.n++,mu.t);mu.t+=mu.m.dauer}},300);
 const audio=()=>{if(ac){ac.resume?.();return}try{
- ac=new(self.AudioContext||self.webkitAudioContext)();mast=ac.createGain();mast.gain.value=S.ton?.7:0;mast.connect(ac.destination);
+ ac=new(self.AudioContext||self.webkitAudioContext)();{const k=ac.createDynamicsCompressor();k.threshold.value=-10;k.ratio.value=3;k.connect(ac.destination);mast=ac.createGain();mast.connect(k);musB=ac.createGain();musB.connect(k);mast.gain.value=musB.gain.value=0;pegel();const v=ac.createGain();v.gain.value=1.45;v.connect(mast);rolleT=KL.rolle(ac,v,'seide')}
  const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l}
  audio.b=b;const loop=(f,q,g,t='lowpass')=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const bi=ac.createBiquadFilter();bi.type=t;bi.frequency.value=f;bi.Q.value=q;const G=ac.createGain();G.gain.value=g;s.connect(bi).connect(G).connect(mast);s.start();return G};
  wind=loop(380,.4,.09);regenG=loop(2600,.3,0,'highpass');
@@ -276,7 +353,7 @@ const audio=()=>{if(ac){ac.resume?.();return}try{
  bremsQ=ac.createBufferSource();bremsQ.buffer=q;bremsQ.loop=true;bremsG=ac.createGain();bremsG.gain.value=0;bremsQ.connect(bremsG).connect(mast);bremsQ.start()}}catch(e){ac=null}};
 const ton=(f,d=.1,v=.1,typ='sine',f2,del=0)=>{if(!ac||!S.ton)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+del;o.type=typ;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(mast);o.start(t);o.stop(t+d+.03)};
 const rausch=(f,d,v,q=1)=>{if(!ac||!S.ton)return;const s=ac.createBufferSource(),g=ac.createGain(),b=ac.createBiquadFilter(),t=ac.currentTime;s.buffer=audio.b;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(mast);s.start(t,rnd(2));s.stop(t+d)};
-const platsch=g=>rausch(700+300/g,.25+.25*g,.5*g+.12,.7),klick=()=>ton(1900,.018,.05,'square'),surr=()=>rausch(330,.05,.16,1.1),glocke=()=>{ton(2300,.35,.09);ton(3100,.3,.05,'sine',0,.07)},piep=()=>{ton(1250,.13,.1,'square')};
+const platsch=g=>rausch(700+300/g,.25+.25*g,.5*g+.12,.7),klick=()=>ton(1900,.018,.05,'square'),glocke=()=>{ton(2300,.35,.09);ton(3100,.3,.05,'sine',0,.07)},piep=()=>{ton(1250,.13,.1,'square')};
 const vogel=()=>{const f=rnd(2200,4200),n=2+rnd(4)|0;for(let i=0;i<n;i++)ton(f*rnd(.9,1.1),.09,.022,'sine',f*rnd(.8,1.3),i*.13)},frosch=()=>{for(let i=0;i<3;i++)ton(190,.11,.035,'sawtooth',150,i*.17)};
 
 /* ================= WELT ================= */
@@ -446,7 +523,7 @@ const rolleBiss=(r,g,dt)=>{ // Welcher Fisch interessiert sich?
  let x=rnd(sum),sp=W[0][0];for(const[k,w]of W){x-=w;if(x<=0){sp=k;break}}
  const f=F[sp],bait=g.art==='spinn'?g.kunst:g.koeder,gross=(g.art==='spinn'?A[bait].cm/16:A[g.haken].i/5);
  let cm=f.lo+(f.hi-f.lo)*Math.pow(Math.random(),3.3-gross*1.2),rs=null;
- for(const q of RIESEN)if(q.sp===sp&&q.ort===S.ort&&!S.riesen[q.id]&&q.ok({...e,bait})&&Math.random()<.13){rs=q.id;cm=q.cm}
+ for(const q of RIESEN)if(q.sp===sp&&q.ort===S.ort&&!gRiesen()[q.id]&&q.ok({...e,bait})&&Math.random()<.13){rs=q.id;cm=q.cm}
  cm=Math.round(cm*2)/2;const art=f.biss;
  const nib=g.art==='spinn'?(sp==='bar'?.35:0):{tipp:rnd(.8,2),seite:rnd(.5,1.4),heben:rnd(1.2,3),lang:rnd(3,7),run:rnd(.8,2.5),zupf:rnd(.8,1.8),pack:.5,tock:rnd(.6,1.4),zerr:rnd(2,4)}[art];
  const tk=g.art==='spinn'?1.15:{tipp:1.5,seite:1.7,heben:2.4,lang:3,run:3.5,zupf:2,pack:4.5,tock:3,zerr:3.5}[art]*(g.art==='grund'?1.35:1)*(A[g.schnur].gef?.9:1);
@@ -466,7 +543,7 @@ const auswerfen=(kraft,win)=>{const r=ak(),g=arg(),bad=pruef(akt).filter(x=>x[0]
  const mx=(ru.len*12+4)*ef*clamp(Math.sqrt(w/20),.55,1.35)*Math.pow(.25/A[g.schnur].d,.22)*(S.wet==='wind'?.88:1);
  let a=basis.th+yaw+win+rnd(-.02,.02),d=4+mx*kraft;const dv=vorw(a);while(d>3&&tiefeAt(eye.x+dv.x*d,eye.z+dv.z*d)<.3)d-=.5;
  if(g.art!=='spinn')take(g.koeder);r.korb=false;if(g.art==='grund'&&A[g.blei].korb&&inv('futter')){take('futter');r.korb=true}
- Object.assign(r,{st:'flug',ft:0,fd:.55+d*.028,sx:r.m.tip.x,sy:r.m.tip.y,sz:r.m.tip.z,x:eye.x+dv.x*d,z:eye.z+dv.z*d,y:0,L:d+1,koe:true,biss:null,fi:null,tr:[],fs:null,gut:0,vt:0,ohne:0,lift:0,side:0,vA:0,vV:0,gr:0,q:0,bz:0,zx:0,zz:0});rausch(1500,.3,.35,.8);save()};
+ Object.assign(r,{st:'flug',ft:0,fd:.55+d*.028,sx:r.m.tip.x,sy:r.m.tip.y,sz:r.m.tip.z,x:eye.x+dv.x*d,z:eye.z+dv.z*d,y:0,L:d+1,koe:true,biss:null,fi:null,tr:[],fs:null,gut:0,vt:0,ohne:0,lift:0,side:0,vA:0,vV:0,gr:0,q:0,bz:0,zx:0,zz:0});if(ac&&S.ton)KL.abroll(ac,mast,r.fd,clamp(kraft,0,1));save()};
 const verlust=(r,txt,ganz)=>{const g=arg0(r);if(g.art==='spinn'){take(g.kunst);if(g.svor)take(g.svor)}else{take(g.haken);take(g.vor);if(ganz)take(g.art==='pose'?g.pose:g.blei)}
  r.st='bereit';r.fi=r.biss=null;r.T=0;r.park=false;r.lift=0;sag(txt,4.5);save()};
 const eingeholt=r=>{const g=arg0(r);if(r.st==='wasser'&&g.art!=='spinn'){if(r.koe)S.inv[g.koeder]=inv(g.koeder)+1;else sag('Der Haken ist blank. Neuer Köder kommt dran.')}
@@ -560,8 +637,8 @@ const pUp=e=>{if(!ptr||e.pointerId!==ptr.id)return;const r=ak(),p=ptr;ptr=null;i
  if(r.st!=='drill')r.ziel=0,r.zside=0};
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',pUp);
 // Kurbel
-let kw=0,kp=null,ka=0,klk=0;const dial=$('dial');
-const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klk+=u;if(klk>.125){klk=0;surr()}audio();
+let kw=0,kp=null,ka=0;const dial=$('dial');
+const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klS+=u;audio();
  if(r.park||r.st==='bereit'||r.st==='flug')return;r.frei=false;const m=A[g.rolle].m*u;if((r.st==='drill'||r.st==='haenger')&&r.T>=g.bremse*.97)return;r.L=Math.max(1,r.L-m)};
 const dw=e=>{const b=dial.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
 dial.addEventListener('pointerdown',e=>{e.preventDefault();dial.setPointerCapture(e.pointerId);kp=e.pointerId;ka=dw(e)});
@@ -770,7 +847,7 @@ const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr',
  else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p>`;bissFilm($('film'),bisK)}
  const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
-const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['markt','Fischmarkt'],['buch','Fangbuch'],['regeln','Regeln'],['zeit','Zeit'],['mehr','Mehr']];
+const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['markt','Fischmarkt'],['buch','Fangbuch'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
 const auf=t=>{tab=t;modal=null;mi=akt;offen=true;ptr=null;$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
@@ -789,19 +866,25 @@ const sl=(id,min,max,st,v,u)=>`<div class="sl"><input type="range" id="${id}" mi
 // Spielstand als Datei. Beim Laden wird jeder Wert geprüft, Unbekanntes fällt weg.
 const zahl=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,tx=(v,n=60)=>typeof v==='string'?v.slice(0,n):'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].includes(obj(j).spiel))j=j.stand;if(obj(j).v!==1||!Array.isArray(j.rigs)||!j.rigs.length)throw Error('kein Spielstand');
- const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
+ const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:ORTE[j.ort]?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,laut:zahl(j.laut,0,100,70),mus:{an:obj(j.mus).an!==false,laut:zahl(obj(j.mus).laut,0,100,50),aus:(Array.isArray(obj(j.mus).aus)?j.mus.aus:[]).filter(k=>Object.hasOwn(KL.stuecke,k))},druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
  o.inv={};for(const[k,v]of Object.entries(obj(j.inv)))if(Object.hasOwn(A,k))o.inv[k]=Math.floor(zahl(v,0,9999));if(o.ort==='loch'&&!o.inv.boot)o.ort='steg';
  o.h=j.h?{fuehr:!!j.h.fuehr,drill:!!j.h.drill,koeder:!!j.h.koeder}:{fuehr:!!j.hilfe,drill:!!j.hilfe,koeder:!!j.hilfe};
  const ART={rute:'rute',rolle:'rolle',schnur:'schnur',pose:'pose',vor:'vor',haken:'haken',koeder:'koeder',blei:'blei',kunst:'kunst'};
  o.rigs=j.rigs.slice(0,o.inv.rute2?2:1).map(q=>{q=obj(q);const g=rig0();for(const k in ART)if(typeof q[k]==='string'&&Object.hasOwn(A,q[k])&&A[q[k]].k===ART[k])g[k]=q[k];if(['pose','grund','spinn'].includes(q.art))g.art=q.art;if(['vfl','vst'].includes(q.svor))g.svor=q.svor;g.schrot=zahl(q.schrot,.5,20,g.schrot);g.tiefe=zahl(q.tiefe,30,900,g.tiefe);g.vlen=zahl(q.vlen,20,120,g.vlen);g.bremse=zahl(q.bremse,.2,12,1.5);return g});
  o.box=(Array.isArray(j.box)?j.box:[]).slice(0,300).filter(f=>f&&Object.hasOwn(F,f.sp)).map(f=>({sp:f.sp,cm:zahl(f.cm,1,200,20),kg:zahl(f.kg,.001,60,.1),tag:Math.floor(zahl(f.tag,0,1e5)),mo:Math.floor(zahl(f.mo,1,12,5))}));
- o.buch={};for(const k in F){const b=obj(j.buch)[k];if(b&&Object.hasOwn(A,b.k)&&Object.hasOwn(ORTE,b.o))o.buch[k]={cm:zahl(b.cm,1,200,20),kg:zahl(b.kg,.001,60,.1),k:b.k,o:b.o,d:tx(b.d),n:Math.floor(zahl(b.n,1,1e6,1))}}
- o.riesen={};for(const q of RIESEN){const v=tx(obj(j.riesen)[q.id]);if(v)o.riesen[q.id]=v}
+ const teil=q=>{q=obj(q);const e={n:Math.floor(zahl(q.n,0,1e7)),tage:Math.floor(zahl(q.tage,0,1e6)),buch:{},riesen:{}};for(const k in F){const b=obj(q.buch)[k];if(b&&Object.hasOwn(A,b.k)&&Object.hasOwn(ORTE,b.o))e.buch[k]={cm:zahl(b.cm,1,200,20),kg:zahl(b.kg,.001,60,.1),k:b.k,o:b.o,d:tx(b.d),n:Math.floor(zahl(b.n,1,1e6,1))}}for(const x of RIESEN){const v=tx(obj(q.riesen)[x.id]);if(v)e.riesen[x.id]=v}return e},IDR=/^[a-z0-9]{12}$/;
+ o.id=typeof j.id==='string'&&IDR.test(j.id)?j.id:'';const E=teil({...eigen({stat:obj(j.stat),buch:j.buch,riesen:j.riesen})});o.buch=E.buch;o.riesen=E.riesen;o.stat={n:E.n,tage:E.tage};
+ o.fern={};for(const[k,v]of Object.entries(obj(j.fern)).slice(0,20))if(IDR.test(k)&&k!==o.id)o.fern[k]=teil(v);
  o.pf={};for(const k in F)o.pf[k]=zahl(obj(j.pf)[k],.5,2,1);o.futter={};for(const k in ORTE){const v=zahl(obj(j.futter)[k],0,2);if(v)o.futter[k]=v}
- o.seen={};for(const k of['wurf','pose','grund','spinn','drill','h2'])if(obj(j.seen)[k])o.seen[k]=1;o.stat={n:Math.floor(zahl(obj(j.stat).n,0,1e7)),tage:Math.floor(zahl(obj(j.stat).tage,1,1e6,1))};return o};
+ o.seen={};for(const k of['wurf','pose','grund','spinn','drill','h2'])if(obj(j.seen)[k])o.seen[k]=1;return o};
+// Neuerer Beitrag je Gerät gewinnt, der eigene bleibt unberührt
+const uebernahme=o=>{const f={...S.fern};let n=0;for(const[k,b]of[[o.id,eigen(o)],...Object.entries(o.fern)]){if(!k||k===S.id)continue;const a=f[k];if(!a||b.n>a.n||b.n===a.n&&b.tage>a.tage){f[k]=b;n++}}return n?f:null};
 const frage=roh=>{let o;try{o=standAus(roh)}catch(e){$('xInfo').innerHTML='';return sag('Das ist kein Spielstand von Angel-John.',4)}
- $('xInfo').innerHTML=`<div class="warn"><p><b>Gefundener Spielstand:</b> Angeltag ${o.stat.tage}, ${eur(o.geld)}, ${o.stat.n} Fische, ${Object.keys(o.buch).length} von ${Object.keys(F).length} Arten.</p><p>Er ersetzt deinen jetzigen Stand mit ${eur(S.geld)} und ${S.stat.n} Fischen.</p><div class="chips" style="margin:0"><button id="xJa" class="rot">Diesen Stand laden</button><button id="xNein">Abbrechen</button></div></div>`;
- $('xJa').onclick=()=>{S=o;save();location.reload()};$('xNein').onclick=()=>$('xInfo').innerHTML='';$('xInfo').scrollIntoView({block:'nearest'})};
+ const a=gBuch(),st=gStat(),os=gStat(o),ob=gBuch(o),f=o.id?uebernahme(o):null,z=f&&{...S,fern:f},b=z&&gBuch(z),neueA=b?Object.keys(b).filter(k=>!a[k]).length:0,neuR=b?Object.keys(b).filter(k=>a[k]&&b[k].cm>a[k].cm).length:0,ra=b?Object.keys(gRiesen(z)).length-Object.keys(gRiesen()).length:0,mz=(n,x,y)=>n+' '+(n===1?x:y);
+ $('xInfo').innerHTML=`<div class="warn"><p><b>Gefundener Spielstand:</b> Angeltag ${os.tage}, ${eur(o.geld)}, ${os.n} Fische, ${Object.keys(ob).length} von ${Object.keys(F).length} Arten.</p><p><b>Fänge übernehmen:</b> ${f?`${mz(gStat(z).n-st.n,'Fisch','Fische')}, ${mz(neueA,'neue Art','neue Arten')}, ${mz(neuR,'neuer Rekord','neue Rekorde')}${ra?`, ${mz(ra,'Riesenfisch','Riesenfische')}`:''} kommen dazu. Dein Geld und deine Ausrüstung bleiben.`:o.id?'Hier ist nichts Neues dabei. Diese Fänge hast du schon.':'Die Datei stammt aus einer Version vor 1.06. Aktualisiere das andere Gerät und sichere dort neu.'}</p><p><b>Ersetzen:</b> Dein jetziger Stand mit ${eur(S.geld)} und ${st.n} Fischen geht verloren.</p><div class="chips" style="margin:0"><button id="xMit" class="gelb" ${f?'':'disabled'}>Fänge übernehmen</button><button id="xJa" class="rot">Alles ersetzen</button><button id="xNein">Abbrechen</button></div></div>`;
+ $('xMit').onclick=()=>{if(!f)return;S.fern=f;save();tab='buch';mal(true);sag('Fänge übernommen. Willkommen im gemeinsamen Fangbuch!',4)};
+ // Beim Ersetzen wird dies ein eigenes Gerät: Die geladenen Fänge gehören weiter dem alten
+ $('xJa').onclick=()=>{if(o.id){o.fern[o.id]=eigen(o);o.buch={};o.riesen={};o.stat={n:0,tage:0}}o.id=neuId();S=o;save();location.reload()};$('xNein').onclick=()=>$('xInfo').innerHTML='';$('xInfo').scrollIntoView({block:'nearest'})};
 let dl=null;try{self.claude?.use?.('downloads').then(d=>dl=d,()=>{})}catch(e){}
 const sichern=async()=>{save();const d=new Date(),name=`angel-john-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,roh=JSON.stringify({spiel:'angel-john',format:1,version:VERSION,gesichert:d.toISOString(),stand:S},null,1);
  try{if(dl){await dl.save({filename:name,data:roh});return sag('Spielstand gesichert.')}
@@ -849,10 +932,17 @@ markt(){const ta=modal==='tag';kopf(ta?'Feierabend am Fischmarkt':'Fischmarkt','
  inh.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.box.splice(+b.dataset.w,1);save();mal()});
  if(gut.length)btn('Alles verkaufen: '+eur(sum),()=>{S.geld+=Math.round(sum*100)/100;S.box=S.box.filter(verboten);ton(1200,.1,.08);ton(1600,.18,.08,'sine',0,.1);save();mal()},'gelb');
  if(ta)btn('Nächster Angeltag',naechster,'rot')},
-buch(){kopf('Fangbuch');const n=Object.keys(S.buch).length;inh.innerHTML=`<p>Gefangen: ${S.stat.n}. Angeltage: ${S.stat.tage}. Entdeckt: ${n} von ${Object.keys(F).length} Arten.</p><div class="buch">${Object.keys(F).map(k=>{const b=S.buch[k];return`<div class="${b?'':'leer'}">${fischIMG(k)}<b>${b?F[k].n:'Noch nicht gefangen'}</b><small>${b?`Rekord ${nf(b.cm,1)} cm, ${kg(b.kg)}<br>Köder: ${esc(A[b.k].n)}<br>${ORTE[b.o].n}, ${esc(b.d)} · ${b.n}-mal gefangen`:''}</small></div>`}).join('')}</div><h3>Die Alten im See</h3>${RIESEN.map(r=>`<div class="li"><div><b>${S.riesen[r.id]?r.n+`, ${F[r.sp].n}, ${r.cm} cm`:r.n}</b><small>${S.riesen[r.id]?'Gefangen am '+esc(S.riesen[r.id]):r.tip}</small></div></div>`).join('')}`},
+buch(){kopf('Fangbuch');const GB=gBuch(),GR=gRiesen(),GS=gStat(),n=Object.keys(GB).length,fe=Object.values(S.fern||{}).reduce((a,b)=>a+b.n,0);inh.innerHTML=`<p>Gefangen: ${GS.n}. Angeltage: ${GS.tage}. Entdeckt: ${n} von ${Object.keys(F).length} Arten.${fe?` ${fe===1?'Ein Fisch stammt':fe+' Fische stammen'} von anderen Geräten.`:''}</p><div class="buch">${Object.keys(F).map(k=>{const b=GB[k];return`<div class="${b?'':'leer'}">${fischIMG(k)}<b>${b?F[k].n:'Noch nicht gefangen'}</b><small>${b?`Rekord ${nf(b.cm,1)} cm, ${kg(b.kg)}<br>Köder: ${esc(A[b.k].n)}<br>${ORTE[b.o].n}, ${esc(b.d)} · ${b.n}-mal gefangen`:''}</small></div>`}).join('')}</div><h3>Die Alten im See</h3>${RIESEN.map(r=>`<div class="li"><div><b>${GR[r.id]?r.n+`, ${F[r.sp].n}, ${r.cm} cm`:r.n}</b><small>${GR[r.id]?'Gefangen am '+esc(GR[r.id]):r.tip}</small></div></div>`).join('')}`},
 regeln(){kopf('Regeltafel');inh.innerHTML=`<p>Orientiert an den Vorgaben für Binnengewässer in Mecklenburg-Vorpommern. Zu kleine und geschonte Fische müssen zurück. Die Fischereiaufsicht kontrolliert deine Kühlbox.</p><table><tr><th>Fisch</th><th>Mindestmaß</th><th>Schonzeit</th></tr>${Object.values(F).map(f=>`<tr><td>${f.n}</td><td>${f.mm?f.mm+' cm':'keins'}</td><td>${f.zu?'1.12. bis Ende Feb.':'keine'}</td></tr>`).join('')}</table><p class="leise" style="margin-top:12px">Nur fürs Spiel. An echten Gewässern gelten oft strengere Regeln des Vereins oder Pächters.</p>`},
-mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> seitlich wischen. <b>Auswerfen:</b> Finger nach unten ziehen, dann schnell nach oben wischen. Schwung und Richtung zählen.</p><p><b>Kurbeln:</b> mit links unten im Kreis drehen. <b>Rute führen:</b> mit rechts auf dem Wasser ziehen, hoch, runter, seitlich. <b>Anhieb:</b> schneller Wisch nach oben.</p><p><b>Drill:</b> Rute hoch halten und gegen die Fluchtrichtung drücken. Kurbeln, wenn der Fisch ruht. Die Bremse muss Schnur geben, bevor sie reißt.</p><p class="leise">Angel-John, Version ${VERSION}</p><h3>Ton</h3><div class="chips"><button id="tonB" aria-pressed="${S.ton}">${S.ton?'Ton ist an':'Ton ist aus'}</button></div><h3>Spielstand</h3><p>Dein Fortschritt liegt nur in diesem Browser. Sichere ihn ab und zu als Datei, damit ziehst du auch auf ein anderes Gerät um.</p><div class="chips"><button id="xAus" class="gelb">Als JSON sichern</button><button id="xEin">JSON laden</button><button id="cNeu">Neues Spiel</button></div><input id="xDatei" type="file" accept=".json,application/json" hidden aria-label="Spielstand-Datei"><div id="xInfo"></div><details><summary>Umzug per Textcode</summary><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="chips" style="margin-top:10px"><button id="cAus">Code erzeugen</button><button id="cEin">Code laden</button></div></details>`;
- $('tonB').onclick=()=>{S.ton=!S.ton;if(mast)mast.gain.value=S.ton?.7:0;save();mal()};
+ton(){kopf('Ton und Musik');const m=S.mus;inh.innerHTML=`<h3>Musik</h3><div class="chips"><button id="muB" role="switch" aria-checked="${m.an}" aria-pressed="${m.an}">${m.an?'Musik ist an':'Musik ist aus'}</button><button id="muN" ${m.an?'':'disabled'}>Nächstes Stück</button></div>${sl('muL',0,100,5,m.laut,m.laut+' %')}<p id="muJ" class="leise"></p><h3>Welche Stücke sollen laufen?</h3><div class="chips">${Object.entries(KL.stuecke).map(([k,p])=>`<button data-mu="${k}" aria-pressed="${!m.aus.includes(k)}">${p.name}</button>`).join('')}</div><p class="leise">Gelb markierte Stücke wechseln sich ab. Schaltest du eins ein, hörst du es sofort.</p><h3>Geräusche</h3><div class="chips"><button id="tonB" role="switch" aria-checked="${S.ton}" aria-pressed="${S.ton}">${S.ton?'Geräusche sind an':'Geräusche sind aus'}</button></div>${sl('toL',0,100,5,S.laut,S.laut+' %')}<p class="leise">Rolle, Bremse, Bisse, Wasser und Vögel.</p>`;
+ $('muL').setAttribute('aria-label','Lautstärke Musik');$('toL').setAttribute('aria-label','Lautstärke Geräusche');
+ const jetzt=()=>{const e=$('muJ');if(e)e.textContent=!m.an?'':mu?'Es läuft: '+KL.stuecke[mu.k].name:'Gleich geht es weiter.'};jetzt();
+ $('muB').onclick=()=>{audio();m.an=!m.an;pegel();if(m.an)muStart(muWahl());else muStopp();save();mal()};
+ $('muN').onclick=()=>{audio();muStart(muWahl());jetzt()};
+ inh.querySelectorAll('[data-mu]').forEach(b=>b.onclick=()=>{audio();const k=b.dataset.mu,i=m.aus.indexOf(k);if(i>=0){m.aus.splice(i,1);if(m.an)muStart(k)}else{if(m.aus.length>=Object.keys(KL.stuecke).length-1)return sag('Ein Stück muss übrig bleiben. Ganz ausschalten kannst du die Musik oben.');m.aus.push(k);if(mu?.k===k&&m.an)muStart(muWahl())}save();mal()});
+ $('tonB').onclick=()=>{audio();S.ton=!S.ton;pegel();save();mal()};
+ for(const[i,f]of[['muL',v=>m.laut=v],['toL',v=>S.laut=v]]){const e=$(i);e.oninput=()=>{f(+e.value);e.nextElementSibling.textContent=e.value+' %';pegel()};e.onchange=save}},
+mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> seitlich wischen. <b>Auswerfen:</b> Finger nach unten ziehen, dann schnell nach oben wischen. Schwung und Richtung zählen.</p><p><b>Kurbeln:</b> mit links unten im Kreis drehen. <b>Rute führen:</b> mit rechts auf dem Wasser ziehen, hoch, runter, seitlich. <b>Anhieb:</b> schneller Wisch nach oben.</p><p><b>Drill:</b> Rute hoch halten und gegen die Fluchtrichtung drücken. Kurbeln, wenn der Fisch ruht. Die Bremse muss Schnur geben, bevor sie reißt.</p><p class="leise">Angel-John, Version ${VERSION}</p><h3>Spielstand</h3><p>Dein Fortschritt liegt nur in diesem Browser. Sichere ihn ab und zu als Datei. Beim Laden auf einem anderen Gerät kannst du nur die Fänge übernehmen oder alles ersetzen.</p><div class="chips"><button id="xAus" class="gelb">Als JSON sichern</button><button id="xEin">JSON laden</button><button id="cNeu">Neues Spiel</button></div><input id="xDatei" type="file" accept=".json,application/json" hidden aria-label="Spielstand-Datei"><div id="xInfo"></div><details><summary>Übertragen per Textcode</summary><textarea id="code" aria-label="Spielstand-Code"></textarea><div class="chips" style="margin-top:10px"><button id="cAus">Code erzeugen</button><button id="cEin">Code laden</button></div></details>`;
  $('cAus').onclick=()=>{const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('code').value=c;$('code').select();navigator.clipboard?.writeText(c).then(()=>sag('Code kopiert.'),()=>sag('Bitte den Code von Hand kopieren.'))};
  $('cEin').onclick=()=>{try{const t=$('code').value.trim();frage(t[0]==='{'?t:decodeURIComponent(escape(atob(t))))}catch(e){sag('Dieser Code passt nicht.')}};
  $('xAus').onclick=sichern;$('xEin').onclick=()=>$('xDatei').click();
@@ -866,7 +956,7 @@ const gefangen=f=>{offen=true;modal='fang';ptr=null;$('ov').hidden=false;$('tabs
  const fb=fischBild(f.sp),fk=w/fb.L,hh=Math.max(90,fb.H*fk+10);
  const zeigL=S.h.koeder||S.h.drill,dr=f.dr;inh.innerHTML=`<svg viewBox="0 0 600 ${hh+62}" style="width:100%;max-height:46vh;background:#d9c79a;border-radius:16px"><ellipse cx="${X(f.cm*.45)}" cy="${hh/2+fb.H*fk*.16}" rx="${w*.42}" ry="${fb.H*fk*.3}" fill="#7a6538" opacity=".28"/><image href="${fischURL(f.sp)}" x="${X(0)-fb.M*fk}" y="${(hh-fb.H*fk)/2}" width="${fb.W*fk}" height="${fb.H*fk}"/><path d="M${X(0)} 0V${hh+10}" stroke="#1c2a22" stroke-width="4"/><g transform="translate(0 ${hh+10})"><rect x="0" width="600" height="52" fill="#f0c93f"/>${t}</g></svg>
  <p style="margin-top:14px"><b>${kg(f.kg)}</b>${zeigL?`, ${nf(f.cm,1)} cm`:'. Lies die Länge am Maßband ab.'} ${S.h.drill&&dr?`</p><p><b>So lief der Drill:</b> ${Math.round(dr.zeit)} s, höchste Spannung ${Math.round(dr.mx*100)} % der Tragkraft${dr.slg>.8?`, Schnur ${nf(dr.slg,1)} s schlaff`:''}. ${dr.mx>.85?'Das war knapp: nächstes Mal die Bremse weiter öffnen.':dr.slg>2?'Achte auf straffe Schnur, sonst steigt der Haken aus.':'Sauber gemacht!'}</p><p>${FTXT[f.sp]}`:''} ${r?'John will unbedingt ein Foto für die Ladenwand und zahlt dir 100 €.':''}</p>`;
- const alt=S.buch[f.sp],rek=!alt||f.cm>alt.cm;S.buch[f.sp]={...(rek?{cm:f.cm,kg:f.kg,k:f.k,o:S.ort,d:datS()}:alt),n:(alt?.n||0)+1};S.stat.n++;if(r){S.riesen[r.id]=datS();S.geld+=100}
+ const alt=gBuch()[f.sp],rek=!alt||f.cm>alt.cm,ei=S.buch[f.sp];S.buch[f.sp]={...(!ei||f.cm>ei.cm?{cm:f.cm,kg:f.kg,k:f.k,o:S.ort,d:datS()}:ei),n:(ei?.n||0)+1};S.stat.n++;if(r){S.riesen[r.id]=datS();S.geld+=100}
  ton(520,.14,.09);ton(660,.14,.09,'sine',0,.13);ton(880,.3,.09,'sine',0,.26);save();$('kgeld').textContent=eur(S.geld);
  const fertig=(mit)=>{const s=`${F0.n}, ${nf(f.cm,1)} cm`+(rek&&alt?'. Neuer Rekord!':rek?'. Neue Art im Fangbuch!':'');const kl=f.cm<F0.mm;if(mit)S.box.push({sp:f.sp,cm:f.cm,kg:f.kg,tag:S.tag,mo:monat()});else{platsch(.4)}modal=null;zu();sag(mit?s:s+(kl?' Richtig: Er war untermaßig.':' Er schwimmt wieder.'),4)};
  btn('Zurücksetzen',()=>fertig(0));const v=boxKg()+f.kg>boxMax();const b=btn(v?'Kühlbox ist voll':'In die Kühlbox',()=>fertig(1),'gelb');b.disabled=v};
@@ -927,6 +1017,7 @@ const schritt=dt=>{uT.value+=dt;
   if(S.min>=ende()&&!ruten.some(r=>r.st==='drill')&&!offen){sag('Es wird spät. Feierabend!');feierabend()}
   if((al-=dt)<0){al=15;if(Math.random()<.05)neuesWetter();save()}
   if((amb-=dt)<0){const e=licht.n;amb=rnd(1.5,6);if(e>-.2&&S.wet!=='regen')vogel();else if(e<-.2&&monat()>3&&monat()<9)frosch();if(Math.random()<.3){const a=vorw(basis.th+rnd(-.5,.5)),d=rnd(12,40);ring(eye.x+a.x*d,eye.z+a.z*d,rnd(.4,.9))}}}
+ if(rolleT){const q=ak(),e=q&&q.ein&&q.st==='wasser'&&!offen;if(e)kw+=dt*12;const v=e?2:klS/dt;klS=0;klV+=(v-klV)*Math.min(1,dt*11);if(klV<.03||!laeuft)klV=0;rolleT.tempo(klV)}
  if(bremsG){let v=0;if(laeuft&&!offen)for(const q of ruten)if((q.st==='drill'||q.st==='haenger')&&q.sv>.12)v=Math.max(v,q.sv);bremsT=v?.14:bremsT-dt;const an=bremsT>0&&laeuft&&!offen,t=ac.currentTime;bremsG.gain.setTargetAtTime(an?.62:0,t,an?.012:.03);if(v)bremsQ.playbackRate.setTargetAtTime(clamp(.75+v*.42,.75,2.1),t,.05)}
  if(wind){wind.gain.value=.04+.12*WET[S.wet].w;regenG.gain.value=S.wet==='regen'?.09:0}
  if((ht-=dt)<0){ht=.12;tagLicht();if(laeuft&&!offen)hud()}
@@ -945,7 +1036,7 @@ const schritt=dt=>{uT.value+=dt;
 syncRuten();setOrt();groesse();jahr();tagLicht();setB();hud();
 $('ver').textContent='Version '+VERSION;$('hud').hidden=true;$('los').disabled=false;$('los').textContent=hatte?'Weiter angeln':'An den See';
 $('los').onclick=()=>{audio();$('start').remove();$('hud').hidden=false;laeuft=true;offen=false;hud();if(hatte)setTimeout(()=>lehr('h2','Neu: Unter „Hilfen“ schaltest du Köderführung, Drill und Köderwahl einzeln zu.',7),900);if(!hatte)setTimeout(()=>lehr('wurf','Finger auf dem Wasser nach unten ziehen, dann schnell nach oben wischen: So wirfst du aus.',8),700)};
-addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else lz=performance.now()});
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();ac?.suspend?.()}else{lz=performance.now();if(laeuft)ac?.resume?.()}});
 requestAnimationFrame(bild);
 {const l=Object.keys(F);const n=()=>{const k=l.shift();if(k){fischBild(k);setTimeout(n,laeuft?700:60)}};setTimeout(n,500)}
 }
