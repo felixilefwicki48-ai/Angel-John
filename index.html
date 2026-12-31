@@ -14,7 +14,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:var(--b,100%);height:var(--h,100%);position:relative;overflow:hidden;overscroll-behavior:none;background:#0f3438;color:var(--hell);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;background:var(--see3);min-height:44px;padding:8px 14px;font-weight:800}
+button{touch-action:manipulation;cursor:pointer;border:0;border-radius:12px;background:var(--see3);min-height:44px;padding:8px 14px;font-weight:800}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--schilf);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.rot{background:var(--pose);color:#fff}
@@ -46,6 +46,9 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #dialW{position:relative;width:150px;height:150px;touch-action:none;cursor:grab;pointer-events:auto;border-radius:50%;overflow:hidden}#dial{display:block;width:100%;height:100%}
 #rolle label{font-size:14px;font-weight:800;text-shadow:0 1px 4px #000a;width:100%;text-align:center}
 #bremse{width:100%;height:34px;margin:0;accent-color:var(--pose);touch-action:none}
+#hud button,#uhr{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#hud button::after,#uhr::after{content:'';position:absolute;inset:-4px -14px}
+#oben button::after{inset:-12px -4px -18px}#oben button:last-child::after{right:-14px}#oben button:first-child::after{left:-14px}#mitte button::after{inset:-26px -34px -20px -12px}#hmenu button::after{inset:-4px}#uhr::after{inset:-12px -20px -6px -14px}
+#hud button.druck{filter:brightness(1.35)}
 #mitte{position:absolute;left:30%;bottom:22px;transform:translateX(-50%)}
 #mitte button{font:400 24px/1 "Lilita One",sans-serif;padding:16px 26px;border-radius:18px;box-shadow:0 4px 0 #8f2510}
 #toast{position:absolute;z-index:2;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(460px,100vw - 400px);background:#0f3438ea;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s}
@@ -252,7 +255,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='1.10';
+let S;const VERSION='1.11';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const neu=()=>({v:1,id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
@@ -609,7 +612,7 @@ const drill=(r,g,dt)=>{const f=r.fi,tip=r.m.tip,ro=A[g.rolle],K=A[g.rute].K*(A[g
  const hh=g.art==='spinn'?(f.sp==='bar'?3.2:12):A[g.haken].h;if(T>hh&&Math.random()<dt*1.5)return weg(r,'Ausgeschlitzt. Weniger Druck bei kleinem Haken!');
  if(T<.02*f.F0+.01){f.sl+=dt;f.slg=(f.slg||0)+dt;if(f.sl>1.4&&Math.random()<dt*.55)return weg(r,'Schnur war schlaff, der Haken ist raus.')}else f.sl=0;
  if(f.sp==='hec'){const z=g.art==='spinn'?(g.svor?A[g.svor].zahn:.8):(A[g.vor].zahn??.8);if(z&&Math.random()<z*dt/14)return verlust(r,'Durchgebissen! Hechtzähne kennen keine Gnade. Stahlvorfach hilft.')}
- f.nah=D<3.4&&f.st<.34};
+ f.nah=D<3.4&&f.st<.34||!!f.nah&&D<5.2&&f.st<.45};
 const weg=(r,t)=>{r.st='wasser';r.fi=null;r.T=0;koederWeg(r,.9);r.bz=10;r.L=Math.hypot(r.x-r.m.tip.x,r.z-r.m.tip.z)+.3;sag(t,4)};
 const keschern=()=>{const r=ak(),f=r.fi;if(!f||!f.nah)return;if(!inv('kescher')&&f.kg>1.5&&Math.random()<.5){weg(r,'Beim Landen von Hand abgeschlagen. Ein Kescher wäre jetzt Gold wert.');return}
  if(Math.random()<.04){f.st=.5;f.run=1.3;f.rt=1.5;f.nah=false;sag('Knapp daneben! Er taucht noch mal ab.');return}
@@ -674,11 +677,18 @@ dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);kp=e
 dial.addEventListener('pointermove',e=>{if(e.pointerId!==kp||offen)return;const w=dw(e),d=ad(w,ka);ka=w;kurbeln(Math.min(.25,Math.abs(d)/TAU))});
 for(const t of['pointerup','pointercancel'])dial.addEventListener(t,()=>kp=null);
 addEventListener('wheel',e=>{if(!offen&&laeuft)kurbeln(Math.min(.12,Math.abs(e.deltaY)/1200))},{passive:true});
-for(const t of['touchmove','gesturestart'])document.addEventListener(t,e=>{if(!e.target.closest?.('[data-tast],'+'#inh,#tabs,#bremse'))e.preventDefault()},{passive:false});
+for(const t of['touchmove','gesturestart'])document.addEventListener(t,e=>{if(!e.target.closest?.('[data-tast],#ov,#start,#bremse'))e.preventDefault()},{passive:false});
 const taste={};addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;taste[e.key]=1;if(e.key==='Escape'&&laeuft)offen?zu():auf('montage')});addEventListener('keyup',e=>delete taste[e.key]);
 $('bremse').addEventListener('input',e=>{arg().bremse=+e.target.value;klick();hud()});
 
 /* ================= KNÖPFE ================= */
+// Knöpfe am Wasser reagieren sofort beim Auflegen, auch wenn andere Finger schon Rute und Rolle führen.
+// Ein normaler Klick käme bei mehreren Fingern oder leichtem Rutschen nicht an. Maus und Tastatur nutzen weiter den Klick.
+for(const b of document.querySelectorAll('#hud button,#uhr')){b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||b.disabled)return;audio();b.classList.add('druck');setTimeout(()=>b.classList.remove('druck'),160);b.onclick?.(e)});
+ b.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})}
+// In den Menüs zählt das Loslassen. Liegt noch ein zweiter Finger auf, lösen wir den Klick selbst aus
+{const auf0=new Set();let tp=null;addEventListener('pointerdown',e=>{if(e.pointerType==='touch')auf0.add(e.pointerId);const b=e.target.closest?.('#ov button');tp=b?{b,id:e.pointerId,x:e.clientX,y:e.clientY,m:auf0.size>1}:null},true);
+ addEventListener('pointerup',e=>{auf0.delete(e.pointerId);const p=tp;if(p&&p.id===e.pointerId){tp=null;if(p.m&&!p.b.disabled&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<16)p.b.click()}},true);addEventListener('pointercancel',e=>{auf0.delete(e.pointerId);if(tp?.id===e.pointerId)tp=null},true)}
 $('bEin').onclick=()=>{const r=ak();r.ein=!r.ein};
 $('bKapp').onclick=()=>verlust(ak(),'Schnur gekappt. Der Köder bleibt im See.');
 $('bKescher').onclick=keschern;
@@ -877,7 +887,7 @@ const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr',
  const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
 const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['markt','Fischmarkt'],['buch','Fangbuch'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
-const auf=t=>{tab=t;modal=null;mi=akt;offen=true;ptr=null;$('ov').hidden=false;mal(true)};
+const auf=t=>{tab=t;modal=null;mi=akt;offen=true;loslassen();$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
 const kopf=(t,cl='')=>{$('titel').textContent=t;$('kgeld').textContent=eur(S.geld);pan.className=cl};
@@ -984,7 +994,7 @@ mehr(){kopf('Mehr');inh.innerHTML=`<h3>So steuerst du</h3><p><b>Umsehen:</b> sei
  btn('Feierabend machen',feierabend)}};
 
 // Fang: selbst messen und entscheiden
-const gefangen=f=>{offen=true;modal='fang';ptr=null;$('ov').hidden=false;$('tabs').hidden=true;fuss.innerHTML='';const F0=F[f.sp],r=RIESEN.find(q=>q.id===f.riese);kopf(r?r.n+'!':F0.n+' gelandet');
+const gefangen=f=>{offen=true;modal='fang';loslassen();$('ov').hidden=false;$('tabs').hidden=true;fuss.innerHTML='';const F0=F[f.sp],r=RIESEN.find(q=>q.id===f.riese);kopf(r?r.n+'!':F0.n+' gelandet');
  const mx=Math.ceil(f.cm/10)*10+10,X=c=>20+c/mx*560,w=X(f.cm)-X(0);let t='';for(let c=0;c<=mx;c++){const g=c%10===0,m=c%5===0;t+=`<path d="M${X(c)} 0v${g?26:m?19:11}" stroke="#1c2a22" stroke-width="${g?2.4:1.2}"/>`+(g?`<text x="${X(c)}" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#1c2a22">${c}</text>`:'')}
  const fb=fischBild(f.sp),fk=w/fb.L,hh=Math.max(90,fb.H*fk+10);
  const zeigL=S.h.koeder||S.h.drill,dr=f.dr;inh.innerHTML=`<svg viewBox="0 0 600 ${hh+62}" style="width:100%;max-height:46vh;background:#d9c79a;border-radius:16px"><ellipse cx="${X(f.cm*.45)}" cy="${hh/2+fb.H*fk*.16}" rx="${w*.42}" ry="${fb.H*fk*.3}" fill="#7a6538" opacity=".28"/><image href="${fischURL(f.sp)}" x="${X(0)-fb.M*fk}" y="${(hh-fb.H*fk)/2}" width="${fb.W*fk}" height="${fb.H*fk}"/><path d="M${X(0)} 0V${hh+10}" stroke="#1c2a22" stroke-width="4"/><g transform="translate(0 ${hh+10})"><rect x="0" width="600" height="52" fill="#f0c93f"/>${t}</g></svg>
