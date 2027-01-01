@@ -58,17 +58,17 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
 #helfer{width:232px}#h2{font:400 21px/1.1 "Lilita One",sans-serif;color:var(--schilf)}#helfer p#h1,#helfer p#tl{color:var(--matt);margin:4px 0 0}#sicht{display:block;width:100%;height:96px;border-radius:9px;margin:6px 0}
 #tempo{position:relative;height:16px;border-radius:8px;background:#ffffff2b;margin-top:8px;overflow:hidden}#tempo i{position:absolute;top:0;bottom:0;background:#5fbf72}#tempo b{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 0 2px #0f3438;transition:left .12s}
 #pfeil{position:absolute;left:50%;top:32%;transform:translateX(-50%);font:800 92px/1 system-ui,sans-serif;color:var(--schilf);text-shadow:0 3px 12px #000a}
-#tock{position:absolute;left:50%;top:36%;font:400 clamp(64px,13vw,120px)/1 "Lilita One",sans-serif;color:var(--pose);-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 16px #0009;transform:translate(-50%,-50%) rotate(-5deg);visibility:hidden}#tock.an{visibility:visible;animation:tock 1.1s both}
+#tock{position:absolute;left:50%;top:36%;font:400 clamp(64px,13vw,120px)/1 "Lilita One",sans-serif;color:var(--pose);-webkit-text-stroke:3px #fff;paint-order:stroke fill;text-shadow:0 5px 16px #0009;transform:translate(-50%,-50%) rotate(-5deg);visibility:hidden}#sonar{display:block;width:100%;height:92px;border-radius:9px;margin:6px 0 4px}.rs{position:absolute;left:0;top:0;pointer-events:none;background:#0f3438d9;border-radius:9px;padding:2px 8px;font-size:13px;font-weight:800;white-space:nowrap}.rs.hand{background:var(--schilf);color:#2b2206}#tock.rums{color:#c3271b;font-size:min(150px,18vw,26vh)}#tock.ruck{color:#2f8f8a}#tock.zupf{color:#8a6a1f;font-size:clamp(44px,9vw,80px);white-space:nowrap}#tock.an{visibility:visible;animation:tock 1.1s both}
 @keyframes tock{0%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1.15)}22%,70%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(1)}}
 #hmenu{position:absolute;right:12px;top:62px;width:270px;background:#0f3438f2;border-radius:16px;padding:10px;display:grid;gap:8px;z-index:3}#hmenu button{text-align:left;line-height:1.2}#hmenu small{display:block;font-weight:500;font-size:13px;opacity:.85}#hmenu [aria-checked=true]{background:var(--schilf);color:#2b2206}
 @media(max-width:560px){#helfer{width:204px}#rolle{width:138px}#dialW{width:130px;height:130px}#mitte{bottom:210px;left:50%;transform:translateX(-50%)}#toast{top:92px}#toast{top:auto;bottom:226px;max-width:86vw}#pfeil{top:44%}#tock{top:53%}}
-@media(max-height:430px){#rolle{width:130px;bottom:6px}#dialW{width:118px;height:118px}#bremse{height:26px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#mitte{left:156px}#toast{font-size:14px;line-height:1.3;padding:7px 12px}#helfer{top:84px;font-size:13px;line-height:1.25;width:296px;padding:7px 9px;display:grid;grid-template-columns:minmax(0,1fr) 122px;column-gap:9px}#helfer #h2,#helfer #h3{grid-column:1;margin:0}#helfer.ohne #h2,#helfer.ohne #h3{grid-column:1/-1}#helfer #tl{display:none}#tempo{grid-column:1/-1;height:13px;margin-top:5px}#helfer p#h1{grid-column:1/-1;margin:3px 0 0}#sicht{height:56px;margin:0;grid-column:2;grid-row:1/3}#h2{font-size:18px}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
+@media(max-height:430px){#rolle{width:130px;bottom:6px}#dialW{width:118px;height:118px}#bremse{height:26px}#links{bottom:8px;flex-flow:column wrap-reverse;align-items:flex-start;max-height:112px}#rolle label{white-space:nowrap}#mitte{left:156px}#toast{font-size:14px;line-height:1.3;padding:7px 12px}#helfer{top:84px;font-size:13px;line-height:1.25;width:296px;padding:7px 9px;display:grid;grid-template-columns:minmax(0,1fr) 122px;column-gap:9px}#helfer #h2,#helfer #h3{grid-column:1;margin:0}#helfer.ohne #h2,#helfer.ohne #h3{grid-column:1/-1}#helfer #tl{display:none}#tempo{grid-column:1/-1;height:13px;margin-top:5px}#helfer p#h1{grid-column:1/-1;margin:3px 0 0}#sicht{height:56px;margin:0;grid-column:2;grid-row:1/3}#sonar{grid-column:1/-1;height:58px;margin:4px 0 0}#helfer:not(.ohne) p#h1{display:none}#h2{font-size:18px}#hmenu{top:56px;gap:5px;padding:7px}#pfeil{font-size:70px}}
 </style>
 <div id="hud">
   <div id="info"><span id="uhr" role="button" tabindex="0" aria-label="Datum und Uhrzeit einstellen">05:00</span><small id="tag"></small><small id="geld"></small></div>
   <div id="oben"><button id="hilfeB" aria-pressed="false" aria-expanded="false">Hilfen</button><button id="rucksack">Rucksack</button></div>
   <div id="hmenu" hidden><button data-h="fuehr" role="switch"><b>Köderführung</b><small>Tempo, Tiefe und Bisse ansagen</small></button><button data-h="drill" role="switch"><b>Drill</b><small>Spannung und Rutenhaltung ansagen</small></button><button data-h="koeder" role="switch"><b>Köderwahl</b><small>Tipps zu Fisch, Köder und Montage</small></button><button id="zurSchule" class="gelb">Angelschule öffnen</button></div>
-  <div id="helfer" hidden><p id="h2"></p><p id="h3"></p><canvas id="sicht"></canvas><div id="tempo"><i id="tz"></i><b id="tn"></b></div><p id="tl"></p><p id="h1"></p></div><div id="pfeil" aria-hidden="true"></div><div id="tock" role="status">Tock!</div>
+  <div id="helfer" hidden><p id="h2"></p><p id="h3"></p><canvas id="sicht"></canvas><div id="tempo"><i id="tz"></i><b id="tn"></b></div><p id="tl"></p><canvas id="sonar" hidden></canvas><p id="h1"></p></div><div id="rs0" class="rs" hidden></div><div id="rs1" class="rs" hidden></div><div id="pfeil" aria-hidden="true"></div><div id="tock" role="status">Tock!</div>
   <div id="toast" role="status"></div>
   <div id="links">
     <button id="bWechsel" hidden>Andere Rute</button>
@@ -245,9 +245,9 @@ futter:it('futter','Grundfutter',4,{st:8},'Lockt Friedfische an den Platz.'),
 kescher:it('bau','Kescher',35,{},'Ohne Kescher gehen Fische über 1,5 kg an der Kante oft verloren.'),
 halter:it('bau','Rutenhalter mit Glöckchen',24,{},'Rute ablegen und auf den Biss warten.'),
 rute2:it('bau','Platz für die zweite Rute',49,{br:'halter'},'Zweiter Halter: mit zwei Ruten gleichzeitig angeln.'),
-piep:it('bau','Elektronischer Bissanzeiger',45,{br:'halter'},'Piept bei jedem Zupfer.'),
+piep:it('bau','Elektronischer Bissanzeiger',45,{br:'halter'},'Piept, wenn es an der abgelegten Rute beißt. Für jede Rute ein eigener Ton.'),
 box:it('bau','Große Kühlbox',55,{},'20 kg statt 8 kg Fisch.'),
-echo:it('bau','Echolot',129,{},'Zeigt Wassertiefe und Fischaktivität am Köder.'),
+echo:it('bau','Echolot',129,{},'Zeigt Tiefe, Grund, Köder und Fische auf einem eigenen Bildschirm.'),
 boot:it('bau','Ruderboot',290,{},'Bringt dich zum tiefen Loch.'),
 huette:it('bau','Angelhütte',480,{},'Nachtangeln bis 2 Uhr. Die beste Zeit für Aal und Zander.')};
 /* ---------- Version 2.0: Fluss ---------- */
@@ -303,10 +303,10 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='2.4';
+let S;const VERSION='2.5';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const leiNeu=()=>({ko:0,kn:0,dO:0,dN:0,kg:0,me:{},vl:{},ve:[]});
-const neu=()=>({v:1,lei:leiNeu(),id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},orte:{},heute:{},auf:[],aufN:0,stat:{n:0,tage:1}});
+const neu=()=>({v:1,tech:{so:true,sym:true,gross:false,fein:true,pl:1},lei:leiNeu(),id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},orte:{},heute:{},auf:[],aufN:0,stat:{n:0,tage:1}});
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1)S={...neu(),...j};if(j&&j.hilfe)S.h={fuehr:true,drill:true,koeder:true}}catch(e){}
 const hatte=!!S;S=S||neu();
 /* Fänge mehrerer Geräte: S.buch, S.riesen, S.stat enthalten nur die eigenen. S.fern[Gerät] hält den letzten
@@ -849,11 +849,11 @@ const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7
   if(d-r.y<.08||inRosen(r.x,r.z)){const h=ORTE[S.ort].hang*(l.kraut?.25:1)*(inRosen(r.x,r.z)&&r.y<.4?4:1);if(v>.15&&Math.random()<h*.014*dt*(l.typ==='jig'?1:1.4))return haengt(r)}
  }else if(g.art==='pose'){const zi=Math.min(g.tiefe/100,d);r.y=Math.min(zi,r.y+dt*.5);if(v>.3)r.y=Math.max(.1,r.y-v*dt*.3);const wi=WET[S.wet].w*.03;if(zug<-.05||true){r.x+=Math.sin(S.tag*2.3)*wi*dt;r.z+=Math.cos(S.tag*2.3)*wi*dt;const D2=Math.hypot(r.x-tip.x,r.z-tip.z);if(D2>r.L)r.L=Math.min(D2,r.L+wi*dt)}}
  else r.y=Math.min(d,r.y+dt*1.6);
- const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(da&&!b.da){b.da=1;if(!r.park&&g.art==='spinn'||F[b.sp].raub)tock();if(g.art!=='pose'&&!r.park)spuer(2)}
-  if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(!r.park)spuer();if(r.park){inv('piep')?piep():glocke()}}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(!r.park&&(b.sz=(b.sz||0)+1)%2)spuer();if(r.park){inv('piep')?piep():glocke()}if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
-  else if(g.art==='pose'&&r.park&&da&&(b.pt-=dt)<=0){b.pt=.3;inv('piep')?piep():glocke()}
+ const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(r.park)b.pk=1;if(da&&!b.da){b.da=1;b.pt=.7;const k=bissArt(b.sp,g.art);if(!r.park){if(g.art!=='pose'){zeigBiss(k);spuerB(k);r.ruck=Math.max(r.ruck,{rums:1.9,ruck:1.3,tock:1,zupf:.5}[k])}else if(F[b.sp].raub)zeigBiss(k)}else if(inv('piep')){melde(i);spuerB('zupf')}}
+  if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(!r.park)spuer();else if(!inv('piep')||S.tech.fein)melde(i)}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(!r.park&&(b.sz=(b.sz||0)+1)%2)spuer();if(r.park)melde(i);if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
+  else if(g.art==='pose'&&r.park&&da&&(b.pt-=dt)<=0){b.pt=.3;melde(i)}
   else if(g.art==='spinn'&&b.nib&&!b.z2&&da){b.z2=1;r.ruck=1.2}
-  if(b.t>b.nib+b.tk){r.biss=null;const selbst=g.art==='spinn'?(b.sp==='hec'?.5:.15):g.art==='grund'?(A[g.blei].fest?.7:.3):.07;if(Math.random()<selbst&&(g.art!=='grund'||b.kg>.3)){sag(g.art==='grund'?'Er hat sich selbst gehakt!':'Eingestiegen!');haken(r,b)}else{koederWeg(r,.7);r.bz=rnd(5,12);if(!r.park||S.h.fuehr)sag('Der Fisch hat losgelassen.')}}
+  if(b.t>b.nib+bissZeit(b,g)){r.biss=null;const selbst=g.art==='spinn'?(b.sp==='hec'?.5:.15):g.art==='grund'?(A[g.blei].fest?.7:.3):.07;if(Math.random()<selbst&&(g.art!=='grund'||b.kg>.3)){sag(g.art==='grund'?'Er hat sich selbst gehakt!':'Eingestiegen!');haken(r,b)}else{koederWeg(r,.7);r.bz=rnd(5,12);if(!r.park||S.h.fuehr)sag('Der Fisch hat losgelassen.')}}
   return}
  r.ohne=(r.ohne||0)+dt;if(S.h.koeder&&r.ohne>80&&!r.park){r.ohne=-60;sag(warteTipp(r),7)}
  if(r.bz>0){r.bz-=dt;return}
@@ -914,17 +914,17 @@ const zeig=(id,v)=>{const e=$(id);if(e.hidden===v)e.hidden=!v};
 const txt=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 const hud=()=>{const r=ak(),g=arg(),m=Math.floor(S.min/5)*5;txt('uhr',String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));txt('tag',`${datS()}, ${WET[S.wet].n}`);txt('geld',`${eur(S.geld)} · Box ${nf(boxKg(),1)}/${boxMax()} kg`);
  txt('bremseL','Bremse '+nf(g.bremse,1)+(S.h.drill?' / '+nf(trag(g),1):'')+' kg'+(r.frei?' · Freilauf':''));$('hilfeB').setAttribute('aria-pressed',S.h.fuehr||S.h.drill||S.h.koeder);$('hmenu').querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-checked',!!S.h[b.dataset.h]));
- zeig('bWechsel',ruten.length>1);const o=ruten[1-akt];if(o){const al=o.st==='drill'||(o.biss&&o.biss.t>o.biss.nib);$('bWechsel').classList.toggle('alarm',!!al);txt('bWechsel',al?`Biss an Rute ${2-akt}!`:`Zu Rute ${2-akt} wechseln`)}
+ zeig('bWechsel',ruten.length>1);const o=ruten[1-akt];if(o){const al=o.st==='drill'||(o.biss&&o.biss.t>o.biss.nib);$('bWechsel').classList.toggle('alarm',!!al);txt('bWechsel',al?`Biss an Rute ${2-akt}!`:`Rute ${2-akt} nehmen (${MN[rg(1-akt).art]})`)}
  zeig('bAblegen',!!inv('halter')&&r.st==='wasser'&&g.art!=='spinn'||r.park);txt('bAblegen',r.park?'Rute aufnehmen':'Rute ablegen');$('bAblegen').classList.toggle('alarm',!!(r.park&&(r.st==='drill'||r.biss)));
  zeig('bFutter',inv('futter')>0&&r.st!=='drill');zeig('bEin',r.st==='wasser'&&!r.park);txt('bEin',r.ein?'Halt':'Einholen');zeig('bKapp',r.st==='haenger');txt('bKescher',r.fi&&r.fi.sp==='wel'&&r.fi.kg>10?'Wallergriff':inv('kescher')?'Keschern':'Mit Hand landen');zeig('bKescher',!!(r.fi&&r.fi.nah&&!r.park));
- const we=r.st==='wasser',dr=r.st==='drill',sp=g.art==='spinn',zF=S.h.fuehr&&we&&!r.park,zD=S.h.drill&&dr&&!r.park,ec=inv('echo')&&(we||dr);zeig('helfer',!!(zF||zD||ec));let pf='';
+ const we=r.st==='wasser',dr=r.st==='drill',sp=g.art==='spinn',zF=S.h.fuehr&&we&&!r.park,zD=S.h.drill&&dr&&!r.park,ec=!!inv('echo')&&S.tech.so;zeig('helfer',!!(zF||zD||ec));let pf='';
  if(zF||zD||ec){let a=null;if(zF)a=leitF(r,g);if(zD)a=leitD(r,g);const n=uT.value;if(a){if(!r.an||r.an[0]!==a[0]&&(n-r.anT>.5||/!/.test(a[0])||n<r.anT)){r.anT=n;r.an=a}else if(r.an[0]===a[0])r.an=a;a=r.an;pf=zD?a[2]||'':''}zeig('h2',!!a);zeig('h3',!!a);if(a){txt('h2',a[0]);txt('h3',a[1])}
   const l=A[g.kunst],ku=zF&&sp&&(l.typ==='kurbel'||l.typ==='blink');zeig('sicht',zF&&sp);$('helfer').classList.toggle('ohne',!(zF&&sp));if(zF&&sp)sicht(r,g);zeig('tempo',zD||ku);zeig('tl',zD||ku);
   if(ku){$('tz').style.cssText=`left:${(l.v-l.w*.7)/2*100}%;width:${l.w*1.4/2*100}%`;$('tn').style.left=clamp(r.vA/2,.01,.99)*100+'%';txt('tl','Tempo: im grünen Bereich halten')}
   if(zD){const q=r.T/trag(g);$('tz').style.cssText='left:12%;width:60%';$('tn').style.left=clamp(q,.01,.99)*100+'%';txt('tl',`Schnurspannung, Kraft des Fisches ${Math.round(r.fi.st*100)} %`)}
-  zeig('h1',ec);if(ec)txt('h1',`Echolot: ${nf(tiefeAt(r.x,r.z),1)} m tief`+(we?(r.sum||0)<.25?', kaum Fisch':r.sum<.9?', einzelne Fische':', viel Fisch':''))}
+  zeig('h1',ec);zeig('sonar',ec);if(ec){txt('h1',soText());sonar()}}
  else r.an=null;
- txt('pfeil',pf)};
+ txt('pfeil',pf)};let schT0=0;
 
 /* ================= FENSTER ================= */
 /* ================= FISCHE ZEICHNEN =================
@@ -1164,10 +1164,10 @@ const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr',
  else if(schT==='drill'){const u=trag(g);inh.innerHTML=nav+`<div class="chips"><button data-g="0" aria-pressed="${!drG}">Kleiner Fisch</button><button data-g="1" aria-pressed="${!!drG}">Großer Fisch: Pumpen</button></div><canvas id="film"></canvas>${drG?`<h3>Pumpen</h3><p>Ab etwa ein bis zwei Kilo, bei Karpfen und großem Hecht immer.</p><ol><li><b>Rute langsam heben, nicht kurbeln.</b> Die Rute zieht den Fisch heran.</li><li><b>Rute zügig senken und dabei kurbeln.</b> So holst du die gewonnene Schnur ein. Sie bleibt immer straff.</li><li><b>Wiederholen,</b> solange er ruht. Flieht er, sofort aufhören.</li></ol><p class="leise">Heben und Kurbeln zugleich bringt wenig: Die ganze Last liegt auf der Rolle und die Bremse rutscht durch.</p>`:`<h3>Einfach einkurbeln</h3><p>Plötze, Rotfeder und kleine Barsche musst du nicht pumpen. Rute oben halten, gleichmäßig kurbeln und bei einer kleinen Flucht kurz warten.</p><p class="leise">Mit feinem Vorfach und kleinem Haken zählt sanfter Druck mehr als Tempo.</p>`}<h3>Das gilt immer</h3><p><b>Bremse vorher einstellen.</b> Ein Drittel bis die Hälfte der Tragkraft. Deine Montage hält ${nf(u,1)} kg, also etwa ${nf(u/3,1)} bis ${nf(u/2,1)} kg.</p><p><b>Auf die Bremse hören.</b> Ratscht sie, nimmt der Fisch Schnur. Dann nicht kurbeln: Jeder Meter gegen die Bremse macht ihn müde.</p><p><b>Rute hoch.</b> Sie ist dein Stoßdämpfer. Zeigt sie zum Fisch, trägt nur noch die Schnur.</p><p><b>Seitendruck.</b> Zieht er nach rechts, leg die Rute nach links, und umgekehrt. So lenkst du ihn vom Kraut weg.</p><p><b>Letzte Flucht.</b> Sie kommt oft kurz vor dem Kescher. Halte die Rute oben.</p>`;film($('film'),drG?DRP:DRK,'',drG?'hec':'plo')}
  else if(schT==='wahl'){inh.innerHTML=nav+`<h3>Was ist jetzt hier unterwegs?</h3>${(l=>l.map(([k,v])=>`<div class="ak"><span>${F[k].n}</span><i><b style="width:${Math.max(2,v/l[0][1]*100)}%"></b></i></div>`).join(''))(jetztHier().filter(q=>q[1]>.02).slice(0,5))}<p class="leise">${ORTE[S.ort].n}, ${Math.floor(stunde()%24)} Uhr, ${datum().toLocaleDateString('de-DE',{month:'long'})}. Ob sie beißen, entscheidet dein Köder.</p><h3>Auf welchen Fisch willst du?</h3>${fc(ziel,'z')}<img class="gross" src="${fischURL(ziel)}" alt="${F[ziel].n}"><p>${FTXT[ziel]}</p><h3>Passt deine Montage?</h3>${zeilen(berater(ziel,g))}`}
  else if(schT==='strom'){inh.innerHTML=nav+`<div class="chips">${Object.entries(STR).map(([k,v])=>`<button data-q="${k}" aria-pressed="${strK===k}">${v[0]}</button>`).join('')}</div><canvas id="film"></canvas><p>${STR[strK][1]}</p><h3>Wie schwer muss das Blei sein?</h3><table><tr><th>Platz</th><th>Mindestens</th></tr>${Object.keys(PLV).map(k=>`<tr><td>${ORTE[k].n}</td><td>${Math.ceil(140*PLV[k]**2/10)*10} g</td></tr>`).join('')}</table><p class="leise" style="margin-top:10px">Das Krallenblei hält mehr als doppelt so viel, wie es wiegt.</p>`;stromFilm($('film'),strK)}
- else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p>`;bissFilm($('film'),bisK)}
+ else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p><h3>So fühlen sich Bisse in der Hand an</h3><p class="leise">Beim Spinnfischen und auf Grund. Tippe zum Ausprobieren.</p>${Object.entries(BA).map(([k,v])=>`<div class="li"><div><b>${v[0]}</b><small>${v[1]}. ${v[2]}</small></div><button data-ba="${k}">Fühlen</button></div>`).join('')}`;inh.querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>{audio();spuerB(b.dataset.ba);zeigBiss(b.dataset.ba)});bissFilm($('film'),bisK)}
  const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v);on('q',v=>strK=v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
-const TABS=[['montage','Montage'],['schule','Angelschule'],['orte','Plätze'],['john','Angel-John'],['auftr','Aufträge'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['album','Album'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
+const TABS=[['montage','Montage'],['schule','Angelschule'],['tech','Technik'],['orte','Plätze'],['john','Angel-John'],['auftr','Aufträge'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['album','Album'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
 const auf=t=>{if(!offen)$('toast').classList.remove('an');tab=t;modal=null;mi=akt;offen=true;loslassen();$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
@@ -1193,7 +1193,7 @@ const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].inc
  o.rigs=j.rigs.slice(0,o.inv.rute2?2:1).map(q=>{q=obj(q);const g=rig0();for(const k in ART)if(typeof q[k]==='string'&&Object.hasOwn(A,q[k])&&A[q[k]].k===ART[k])g[k]=q[k];if(['pose','grund','spinn'].includes(q.art))g.art=q.art;if(['vfl','vst','vwe'].includes(q.svor))g.svor=q.svor;g.schrot=zahl(q.schrot,.5,20,g.schrot);g.tiefe=zahl(q.tiefe,30,900,g.tiefe);g.vlen=zahl(q.vlen,20,120,g.vlen);g.bremse=zahl(q.bremse,.2,12,1.5);return g});
  o.box=(Array.isArray(j.box)?j.box:[]).slice(0,300).filter(f=>f&&Object.hasOwn(F,f.sp)).map(f=>({sp:f.sp,cm:zahl(f.cm,1,300,20),kg:zahl(f.kg,.001,200,.1),...(f.vb?{vb:1}:{}),...(f.zv?{zv:1}:{}),tag:Math.floor(zahl(f.tag,0,1e5)),mo:Math.floor(zahl(f.mo,1,12,5))}));
  const teil=q=>{q=obj(q);const ql=obj(q.lei),e={lei:{...leiNeu(),kn:zahl(ql.kn,0,150),dN:zahl(ql.dN,0,80),kg:zahl(ql.kg,0,1e6)},n:Math.floor(zahl(q.n,0,1e7)),tage:Math.floor(zahl(q.tage,0,1e6)),buch:{},riesen:{},orte:{}};e.lei.ko=zahl(ql.ko,0,e.lei.kn);e.lei.dO=zahl(ql.dO,0,e.lei.dN);for(const k in MET){const v=Math.floor(zahl(obj(ql.me)[k],0,1e6));if(v)e.lei.me[k]=v}for(const k in VL){const v=Math.floor(zahl(obj(ql.vl)[k],0,1e6));if(v)e.lei.vl[k]=v}e.lei.ve=(Array.isArray(ql.ve)?ql.ve:[]).slice(-40).filter(a=>Array.isArray(a)).map(a=>[Math.floor(zahl(a[0],0,1e5)),Math.round(zahl(a[1],0,1000))]);for(const k in ORTE){const v=Math.floor(zahl(obj(q.orte)[k],0,1e6));if(v)e.orte[k]=v}for(const k in F){const b=obj(q.buch)[k];if(b&&Object.hasOwn(A,b.k)&&Object.hasOwn(ORTE,b.o))e.buch[k]={cm:zahl(b.cm,1,300,20),kg:zahl(b.kg,.001,200,.1),k:b.k,o:b.o,d:tx(b.d),kgM:Math.max(zahl(b.kgM,0,200),zahl(b.kg,.001,200,.1)),n:Math.floor(zahl(b.n,1,1e6,1))}}for(const x of RIESEN){const v=tx(obj(q.riesen)[x.id]);if(v)e.riesen[x.id]=v}return e},IDR=/^[a-z0-9]{12}$/;
- o.id=typeof j.id==='string'&&IDR.test(j.id)?j.id:'';const E=teil({...eigen({stat:obj(j.stat),buch:j.buch,riesen:j.riesen,orte:j.orte,lei:obj(j.lei)})});o.orte=E.orte;o.heute={};for(const k in LIM){const v=Math.floor(zahl(obj(j.heute)[k],0,99));if(v)o.heute[k]=v}o.aufN=Math.floor(zahl(j.aufN,0,1e6));o.auf=(Array.isArray(j.auf)?j.auf:[]).slice(0,3).filter(a=>a&&Object.hasOwn(F,a.sp)).map(a=>({sp:a.sp,cm:Math.round(zahl(a.cm,1,250,20)),n:Math.round(zahl(a.n,1,20,1)),art:Object.hasOwn(MET,a.art)?a.art:'',hat:Math.floor(zahl(a.hat,0,20)),bis:Math.floor(zahl(a.bis,0,1e5)),lohn:Math.round(zahl(a.lohn,1,200,10))}));o.buch=E.buch;o.riesen=E.riesen;o.lei=E.lei;o.stat={n:E.n,tage:E.tage};
+ o.id=typeof j.id==='string'&&IDR.test(j.id)?j.id:'';const E=teil({...eigen({stat:obj(j.stat),buch:j.buch,riesen:j.riesen,orte:j.orte,lei:obj(j.lei)})});o.orte=E.orte;o.heute={};for(const k in LIM){const v=Math.floor(zahl(obj(j.heute)[k],0,99));if(v)o.heute[k]=v}o.aufN=Math.floor(zahl(j.aufN,0,1e6));o.auf=(Array.isArray(j.auf)?j.auf:[]).slice(0,3).filter(a=>a&&Object.hasOwn(F,a.sp)).map(a=>({sp:a.sp,cm:Math.round(zahl(a.cm,1,250,20)),n:Math.round(zahl(a.n,1,20,1)),art:Object.hasOwn(MET,a.art)?a.art:'',hat:Math.floor(zahl(a.hat,0,20)),bis:Math.floor(zahl(a.bis,0,1e5)),lohn:Math.round(zahl(a.lohn,1,200,10))}));o.buch=E.buch;o.riesen=E.riesen;o.lei=E.lei;{const q=obj(j.tech);o.tech={so:q.so!==false,sym:q.sym!==false,gross:q.gross===true,fein:q.fein!==false,pl:[0,1,2].includes(q.pl)?q.pl:1}}o.stat={n:E.n,tage:E.tage};
  o.fern={};for(const[k,v]of Object.entries(obj(j.fern)).slice(0,20))if(IDR.test(k)&&k!==o.id)o.fern[k]=teil(v);
  o.pf={};for(const k in F)o.pf[k]=zahl(obj(j.pf)[k],.5,2,1);o.futter={};for(const k in ORTE){const v=zahl(obj(j.futter)[k],0,2);if(v)o.futter[k]=v}
  o.seen={};for(const k of['wurf','pose','grund','spinn','drill','hi','vib','v2','o_muend','o_unter','o_ober','o_grube'])if(obj(j.seen)[k])o.seen[k]=1;return o};
@@ -1246,9 +1246,55 @@ const statSeite=()=>{kopf('Statistik');verlauf();const P=petri(),{l,B}=P,GS=gSta
  ${vls.length?'<h3>Verlorene Fische</h3>'+vls.map(([k,n])=>bal(VL[k],n,vls[0][1],n)).join(''):''}
  <p class="leise" style="margin-top:14px">Köderführung, Drill, Methoden und Verluste zählen ab Version 2.3. Bei Köderführung und Drill zählen vor allem deine letzten Versuche.</p>`;save()};
 
-const SEITE={stat:statSeite,schule,
+/* ================= BISSARTEN, BISSANZEIGER, ECHOLOT ================= */
+const BA={tock:['Tock!','Zander und Barsch','Ein kurzer, trockener Schlag.'],rums:['Rums!','Hecht, Rapfen und Wels','Harter Einschlag und lange Vibration.'],ruck:['Ruck!','Forelle, Döbel, Aland und Barbe','Schneller Ruck, zwei kurze Impulse.'],zupf:['Zupf, zupf','Friedfische, Aal und Quappe am Grund','Mehrere leichte Impulse. Die Rutenspitze zittert.']};
+const BAF={zan:'tock',bar:'tock',hec:'rums',rap:'rums',wel:'rums',bfo:'ruck',doe:'ruck',ala:'ruck',bab:'ruck'};
+// Aland zupft am Grund eher, auf Kunstköder ruckt es immer
+const bissArt=(sp,art)=>art!=='spinn'&&sp==='ala'?'zupf':BAF[sp]||(art==='spinn'?'ruck':'zupf');
+const VIB={tock:[38],rums:[190,35,110],ruck:[45,75,45],zupf:[14,90,14,90,14,90,14]},VIT={tock:[0],rums:[0,55,110,165,220],ruck:[0,130],zupf:[0,170,340,510]};
+const ticks=z=>z.forEach(t=>setTimeout(()=>{const f=tastF.filter(q=>q.an);f.length?f.forEach(q=>q.tick()):tastL?.click()},t));
+const spuerB=k=>{if(!S.vib)return;if(navigator.vibrate){navigator.vibrate(VIB[k]);return}if(tastF.length)ticks(VIT[k])};
+const zeigBiss=k=>{const e=$('tock');e.textContent=BA[k][0];e.className=k;void e.offsetWidth;e.classList.add('an');clearTimeout(tockT);tockT=setTimeout(()=>e.classList.remove('an'),k==='zupf'?1400:1100);
+ if(k==='tock'){ton(430,.09,.4,'triangle',250);rausch(700,.05,.35,2)}
+ else if(k==='rums'){ton(150,.28,.55,'triangle',55);rausch(260,.22,.6,1.5);ton(90,.3,.4,'sine',45,.05)}
+ else if(k==='ruck'){for(const t of[0,.13]){ton(310,.06,.3,'triangle',210,t)}rausch(900,.06,.25,2)}
+ else for(const t of[0,.17,.34])ton(620,.035,.16,'triangle',520,t)};
+const techNeu=()=>({so:true,sym:true,gross:false,fein:true,pl:1});
+const piepR=i=>{ton(i?930:1320,.13,[.04,.1,.2][S.tech.pl],'square')},melde=i=>inv('piep')?piepR(i):glocke();
+// Im Halter bleibt mehr Zeit: Der Fisch spürt keinen Gegenzug, mit Freilauf am wenigsten
+const bissZeit=(b,g)=>b.pk?Math.max(b.tk*1.6,A[g.rolle].frei?7:5):b.tk;
+/* Echolot: zeigt, was wirklich am Platz steht, gewichtet nach Jahreszeit, Uhrzeit und Wetter */
+const soZ={e:[],b:[],t:0,wo:'',sum:0,lay:'',n:0};
+const soOrt=()=>{const r=ak();if(r.st==='wasser'||r.st==='drill'||r.st==='haenger')return[r.x,r.z,0];for(let D=18;D>3;D-=2){const a=vorw(basis.th+blick),x=eye.x+a.x*D,z=eye.z+a.z*D;if(tiefeAt(x,z)>.15)return[x,z,D]}return[eye.x,eye.z,0]};
+const bestand=()=>{const e=umwelt(),we=WET[S.wet].f*(1-(S.druck||0)*.15),W=[];let sum=0;for(const k in F){const f=F[k],w=f.rate*(f.spots[S.ort]||0)*f.sea[e.mo-1]*aktiv(f,e.h%24)*we*(f.raub?1:1+.6*Math.min(1.6,S.futter[S.ort]||0));if(w>0){W.push([k,w]);sum+=w}}return{W,sum}};
+const soTick=dt=>{if(!inv('echo')||!S.tech.so)return;const Z=soZ,r=ak(),[x,z]=soOrt(),d=tiefeAt(x,z),wo=S.ort+akt+(r.st==='bereit'||r.st==='flug');if(wo!==Z.wo){Z.wo=wo;Z.e=[];Z.b=[];Z.n=0}Z.t+=dt;
+ if((Z.n-=dt)<0){Z.n=.2;const B=bestand(),L={o:0,m:0,b:0};for(const[k,w]of B.W)L[k==='zan'||k==='wel'?'b':F[k].lay]=(L[k==='zan'||k==='wel'?'b':F[k].lay]||0)+w;Z.sum=B.sum;const q=Object.entries(L).sort((a,b)=>b[1]-a[1])[0];Z.lay=B.sum&&q[1]>B.sum*.45?q[0]:'';Z.b.push([Z.t,d,r.st==='wasser'||r.st==='drill'?r.y:-1]);while(Z.b.length>130)Z.b.shift();
+  if(Math.random()<.2*Math.min(1.1,B.sum*.1)&&d>.3){let u=Math.random()*B.sum,k=B.W[0][0];for(const[n,w]of B.W){u-=w;if(u<=0){k=n;break}}const f=F[k],cm=f.lo+(f.hi-f.lo)*Math.pow(Math.random(),2.3),l=k==='zan'||k==='wel'?'b':f.lay,y=l==='b'?d-rnd(.04,.3):l==='o'?rnd(.15,Math.min(1.1,d*.6)):d*rnd(.35,.85);Z.e.push({t:Z.t,y:clamp(y,.08,d-.04),cm})}
+  while(Z.e.length&&Z.t-Z.e[0].t>26)Z.e.shift()}
+ const b=r.biss||(r.st==='drill'?r.fi:null);if(b&&b!==Z.bi){Z.bi=b;Z.e.push({t:Z.t,y:clamp(r.y,.08,d-.04),cm:b.cm,nah:1})}if(r.st==='drill'&&r.fi&&Z.t-(Z.dt||0)>1.6){Z.dt=Z.t;Z.e.push({t:Z.t,y:clamp(r.y||d*.5,.08,d-.04),cm:r.fi.cm,nah:1})}};
+const sonar=()=>{const c=$('sonar'),W=212,H=92,dp=2;if(c.width!==W*dp){c.width=W*dp;c.height=H*dp}const x=c.getContext('2d'),Z=soZ,P=Z.b;x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#041d2b';x.fillRect(0,0,W,H);if(!P.length)return;
+ const dm=[1.5,2,3,4,6,8,12].find(v=>v>=Math.max(...P.map(p=>p[1]))*1.12)||15,X=t=>W-24-(Z.t-t)*8,Y=y=>5+y/dm*(H-10);
+ x.fillStyle='#2f86a8';x.fillRect(0,0,W,4);x.font='700 9px "Nunito Sans",sans-serif';
+ // Grund: harte Kante hell, darunter Nachhall
+ const bo=(o,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(X(P[0][0]),H);for(const p of P)x.lineTo(X(p[0]),Y(p[1])+o+Math.sin(p[0]*7)*.5);x.lineTo(W-24,Y(P[P.length-1][1])+o);x.lineTo(W-24,H);x.fill()};bo(0,'#ffd35c');bo(3,'#d9682c');bo(9,'#6b2c35');
+ for(const e of Z.e){if(S.tech.gross&&e.cm<45&&!e.nah)continue;const a=X(e.t),y=Y(e.y),g=e.cm<25?0:e.cm<60?1:2,l=[6,10,16][g];if(a<-20)continue;const f=e.nah?'#ff6a3c':['#74d6c0','#ffe27a','#ffab4a'][g];
+  if(S.tech.sym){x.strokeStyle='#041d2b';x.lineWidth=2;x.beginPath();x.ellipse(a,y,l*.72,l*.3,0,0,7);x.stroke();x.fillStyle=f;x.beginPath();x.ellipse(a,y,l*.72,l*.3,0,0,7);x.fill();x.beginPath();x.moveTo(a+l*.55,y);x.lineTo(a+l*1.1,y-l*.34);x.lineTo(a+l*1.1,y+l*.34);x.fill();x.fillStyle='#041d2b';x.beginPath();x.arc(a-l*.42,y-l*.05,g+.7,0,7);x.fill();if(g===2||e.nah){x.fillStyle='#e8f4f2';x.fillText(nf(e.y,1),a-6,y-l*.42-1)}}
+  else{x.strokeStyle=f;x.lineWidth=[1.6,2.6,4][g];x.lineCap='round';x.beginPath();x.moveTo(a-l*.8,y+l*.4);x.quadraticCurveTo(a,y-l*.5,a+l*.8,y+l*.4);x.stroke()}}
+ x.strokeStyle='#fff';x.lineWidth=1.3;x.beginPath();let an=false;for(const p of P){if(p[2]<0){an=false;continue}an?x.lineTo(X(p[0]),Y(Math.min(p[2],p[1]))):x.moveTo(X(p[0]),Y(Math.min(p[2],p[1])));an=true}x.stroke();
+ x.fillStyle='#0b3244';x.fillRect(W-24,0,24,H);x.fillStyle='#cfe6e6';for(const q of[0,.5,1])x.fillText(nf(dm*q,dm*q%1?1:0),W-20,clamp(Y(dm*q)+3,9,H-3))};
+const soText=()=>{const[x,z,D]=soOrt(),q=soZ.sum;return`${D?D+' m vor dir: ':''}${nf(tiefeAt(x,z),1)} m tief, ${q<1.5?'kaum Fisch':q<4.5?'einzelne Fische':'viel Fisch'}${q>=1.5&&soZ.lay?{b:', meist am Grund',m:', meist im Mittelwasser',o:', meist oben'}[soZ.lay]:''}`};
+const techSeite=()=>{kopf('Technik');const T=S.tech,sw=(k,a,b)=>`<div class="chips"><button data-tk="${k}" data-tv="1" aria-pressed="${!!T[k]}">${a}</button><button data-tk="${k}" data-tv="" aria-pressed="${!T[k]}">${b}</button></div>`,fehlt=(n,i)=>`<div class="warn"><p>${n} hast du noch nicht. Bei Angel-John unter Ausbau für ${eur(A[i].p)}.</p></div>`;
+ inh.innerHTML=`<h3>Elektronischer Bissanzeiger</h3>${inv('piep')?`<p>Er schaltet sich selbst ein, sobald eine Rute im Halter liegt. Rute 1 piept hoch, Rute 2 tief.</p><p><b>Wann soll er piepen?</b></p>${sw('fein','Bei jedem Zupfer','Nur beim echten Biss')}<p><b>Lautstärke</b></p><div class="chips">${['Leise','Mittel','Laut'].map((n,i)=>`<button data-pl="${i}" aria-pressed="${T.pl===i}">${n}</button>`).join('')}</div><div class="chips"><button data-pr="0">Rute 1 anhören</button><button data-pr="1">Rute 2 anhören</button></div>`:fehlt('Den Bissanzeiger','piep')}
+ <p class="leise">Liegt die Rute im Halter, hält ein Fisch beim echten Biss mindestens 5 Sekunden fest, mit Freilaufrolle mindestens 7. Tippe auf „Biss an Rute“ und schlage sofort an.</p>
+ <h3>Echolot</h3>${inv('echo')?`${sw('so','Echolot an','Echolot aus')}<p><b>Anzeige</b></p>${sw('sym','Fischsymbole','Echte Sicheln')}<p><b>Welche Fische?</b></p>${sw('gross','Nur große ab 45 cm','Alle Fische')}`:fehlt('Das Echolot','echo')}
+ <div class="ok"><b>So liest du das Echolot</b><p>Rechts ist jetzt, nach links wandert die Vergangenheit. Unten siehst du den Grund, die weiße Linie ist dein Köder.</p><p>Grün sind kleine Fische, gelb mittlere, orange große. Rot ist ein Fisch direkt an deinem Köder.</p><p>Vor dem Wurf misst es 18 m vor dir. Dreh dich zur Seite, um tiefe Stellen zu suchen. Die Fischart verrät es nicht.</p></div>`;
+ inh.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{T[b.dataset.tk]=!!b.dataset.tv;save();mal()});inh.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{audio();T.pl=+b.dataset.pl;piepR(0);save();mal()});inh.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{audio();piepR(+b.dataset.pr)})};
+const MN={pose:'Pose',grund:'Grund',spinn:'Spinn'};
+// Schildchen an den Ruten, sobald es zwei gibt
+const schilder=()=>{const z=ruten.length>1&&laeuft&&!offen;for(let i=0;i<2;i++){const e=$('rs'+i),r=ruten[i];if(!z||!r||!r.m.st||r.st==='drill'&&i===akt&&!r.park){zeig('rs'+i,false);continue}const hand=i===akt&&!r.park,N=r.m.st.length,j=Math.floor(N*(hand?.5:.62))*RADN*3,p=V(r.m.pos[j],r.m.pos[j+1],r.m.pos[j+2]).project(cam);zeig('rs'+i,p.z<1);txt('rs'+i,`Rute ${i+1}: ${MN[rg(i).art]}`);e.classList.toggle('hand',hand);const W=cv.clientWidth,H=cv.clientHeight,hf=$('helfer'),x=clamp((p.x+1)/2*W+(hand?14:-50),6,W-112);let y=clamp((1-p.y)/2*H-12+(hand?0:i*30-15),60,H-40);if(!hf.hidden&&x<hf.offsetLeft+hf.offsetWidth+4&&y<hf.offsetTop+hf.offsetHeight+4){if(hand)y=Math.max(y,hf.offsetTop+hf.offsetHeight+5);else if(W>H&&H<430){zeig('rs'+i,false);continue}else y=hf.offsetTop+hf.offsetHeight+5}e.style.transform=`translate(${x}px,${y}px)`}};
+const SEITE={stat:statSeite,tech:techSeite,schule,
 montage(){kopf('Montage');if(mi>=S.rigs.length)mi=0;const g=rg(mi),p=pruef(mi),r=ruten[mi],nass=r&&r.st!=='bereit';let h='';
- if(S.rigs.length>1)h+=`<div class="chips">${S.rigs.map((_,i)=>`<button data-r="${i}" aria-pressed="${i===mi}">Rute ${i+1}</button>`).join('')}</div>`;
+ if(S.rigs.length>1)h+=`<div class="chips">${S.rigs.map((_,i)=>`<button data-r="${i}" aria-pressed="${i===mi}">Rute ${i+1}, ${i===akt&&!ruten[i]?.park?'in der Hand':'im Halter'}</button>`).join('')}</div>`;
  if(nass){inh.innerHTML=h+'<p>Die Montage liegt im Wasser. Hol sie erst ein, dann kannst du umbauen.</p>'+rigSVG(g).replace('<svg','<svg style="width:190px;border-radius:16px"');}
  else{h+=p.length?`<div class="warn"><p><b>Angel-John brummt:</b></p>${p.map(x=>`<p>${esc(x[1])}</p>`).join('')}</div>`:'<div class="ok"><b>Angel-John nickt:</b> Damit kannst du los.</div>';
  if(S.h.koeder)h+=`<div class="ok"><p><b>Köderberater: ${F[ziel].n}</b></p><div class="chips" style="margin:0 0 6px">${Object.keys(F).map(k=>`<button data-ziel="${k}" aria-pressed="${k===ziel}">${F[k].n.split(' ')[0]}</button>`).join('')}</div>${zeilen(berater(ziel,g))}</div>`;
@@ -1348,7 +1394,7 @@ const kl=[new T3.Plane(V(0,-1,0),.02)],keine=[];
 let al=0,ht=0,amb=3,lz=performance.now(),st0=0,fn=0;
 const zeichneRute=(r,i,dt)=>{const g=rg(i),o=r.m,ru=A[g.rute],imH=r.park||i!==akt,wa=basis.th+(imH?0:yaw),fw=vorw(wa),re=V(Math.cos(wa),0,Math.sin(wa)),hoch=cam.aspect<1;
  const base=eye.clone(),L=2.25+(ru.len-2.7)*.22;let nei,gier;
- if(imH){const s=ruten.length>1?(i?1:-1)*.0-(i===akt?0:0):0;base.addScaledVector(re,hoch?-.42:-.95+s).addScaledVector(fw,1.05);base.y-=.72;nei=.42;gier=hoch?-.02:.05}
+ if(imH){const s=ruten.length>1?(i?1:-1)*(hoch?.07:.16):0;base.addScaledVector(re,(hoch?-.42:-.95)+s).addScaledVector(fw,1.05);base.y-=.72;nei=.42;gier=hoch?-.02:.05}
  else{r.ziel=r.ziel||0;if(!ptr&&r.st!=='drill')r.ziel=r.zside=0;const ts=r.st==='drill'?9:7;if(ptr||r.st!=='drill'){r.lift+=(r.ziel-r.lift)*Math.min(1,dt*(ptr?14:ts*.45));r.side+=((r.zside||0)-r.side)*Math.min(1,dt*10)}
   if(taste.ArrowUp)r.lift=clamp(r.lift+dt*2);r.schwung=(r.schwung||0)*Math.exp(-dt*4);
   base.addScaledVector(re,hoch?.17:.34).addScaledVector(fw,.6);base.y-=.47;nei=.4+r.lift*.5+(r.lade||0)*1.3-r.schwung*.35;gier=-.1+r.side*.65}
@@ -1378,7 +1424,7 @@ const bild=(jetzt)=>{requestAnimationFrame(bild);let dt=Math.min(.05,(jetzt-lz)/
 const schritt=dt=>{uT.value+=dt;
  if(laeuft&&!offen){S.min+=dt;if(taste[' ']||taste.r)kurbeln(dt*.7);
   for(const o in S.futter)S.futter[o]=Math.max(0,S.futter[o]-dt*.004);
-  ruten.forEach((r,i)=>simRute(r,i,dt));
+  ruten.forEach((r,i)=>simRute(r,i,dt));soTick(dt);
   if(S.kon&&S.min>S.kon&&!ruten.some(r=>r.st==='drill'||r.biss)){S.kon=0;kontrolle()}
   if(S.min>=ende()&&!ruten.some(r=>r.st==='drill')&&!offen){sag('Es wird spät. Feierabend!');feierabend()}
   if((al-=dt)<0){al=15;if(Math.random()<.05)neuesWetter();save()}
@@ -1387,7 +1433,7 @@ const schritt=dt=>{uT.value+=dt;
  if(bremsG){let v=0;if(laeuft&&!offen)for(const q of ruten)if((q.st==='drill'||q.st==='haenger')&&q.sv>.12)v=Math.max(v,q.sv);bremsT=v?.14:bremsT-dt;const an=bremsT>0&&laeuft&&!offen,t=ac.currentTime;bremsG.gain.setTargetAtTime(an?.62:0,t,an?.012:.03);if(v)bremsQ.playbackRate.setTargetAtTime(clamp(.75+v*.42,.75,2.1),t,.05)}
  if(wind){wind.gain.value=.04+.12*WET[S.wet].w;regenG.gain.value=S.wet==='regen'?.09:0;flussG.gain.value=({ober:.17,unter:.06,muend:.035}[S.ort]||0)*(.9+.1*Math.sin(uT.value*.7))}
  if((ht-=dt)<0){ht=.12;tagLicht();if(laeuft&&!offen)hud()}
- $('kurbel').setAttribute('transform',`rotate(${kw*57.3%360})`);
+ $('kurbel').setAttribute('transform',`rotate(${kw*57.3%360})`);if((schT0-=dt)<0){schT0=.05;schilder()}
  // Kamera
  const r=ak();let zy=blick,zp=cam.aspect<1?-.13:-.045;if(r&&(r.st==='wasser'||r.st==='drill'||r.st==='haenger')){zy=clamp(ad(Math.atan2(r.x-eye.x,-(r.z-eye.z)),basis.th),-1.1,1.1);if(!r.park&&r.st==='drill')zy*=.9;const D=Math.hypot(r.x-eye.x,r.z-eye.z);zp=cam.aspect<1?-.13:-.05-.5*clamp((7-D)/7);blick=zy}
  yaw+=(zy-yaw)*Math.min(1,dt*3);pitch+=(zp-pitch)*Math.min(1,dt*2);const fz=(cam.aspect<1?66:cam.aspect>1.9?46:52)-(r&&r.st==='wasser'?5:0);cam.fov+=(fz-cam.fov)*Math.min(1,dt*2);cam.updateProjectionMatrix();
