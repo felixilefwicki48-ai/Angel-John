@@ -303,7 +303,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='2.3';
+let S;const VERSION='2.4';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const leiNeu=()=>({ko:0,kn:0,dO:0,dN:0,kg:0,me:{},vl:{},ve:[]});
 const neu=()=>({v:1,lei:leiNeu(),id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},orte:{},heute:{},auf:[],aufN:0,stat:{n:0,tage:1}});
@@ -849,7 +849,7 @@ const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7
   if(d-r.y<.08||inRosen(r.x,r.z)){const h=ORTE[S.ort].hang*(l.kraut?.25:1)*(inRosen(r.x,r.z)&&r.y<.4?4:1);if(v>.15&&Math.random()<h*.014*dt*(l.typ==='jig'?1:1.4))return haengt(r)}
  }else if(g.art==='pose'){const zi=Math.min(g.tiefe/100,d);r.y=Math.min(zi,r.y+dt*.5);if(v>.3)r.y=Math.max(.1,r.y-v*dt*.3);const wi=WET[S.wet].w*.03;if(zug<-.05||true){r.x+=Math.sin(S.tag*2.3)*wi*dt;r.z+=Math.cos(S.tag*2.3)*wi*dt;const D2=Math.hypot(r.x-tip.x,r.z-tip.z);if(D2>r.L)r.L=Math.min(D2,r.L+wi*dt)}}
  else r.y=Math.min(d,r.y+dt*1.6);
- const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(da&&!b.da){b.da=1;if(F[b.sp].raub)tock();if(g.art!=='pose'&&!r.park)spuer(2)}
+ const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(da&&!b.da){b.da=1;if(!r.park&&g.art==='spinn'||F[b.sp].raub)tock();if(g.art!=='pose'&&!r.park)spuer(2)}
   if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(!r.park)spuer();if(r.park){inv('piep')?piep():glocke()}}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(!r.park&&(b.sz=(b.sz||0)+1)%2)spuer();if(r.park){inv('piep')?piep():glocke()}if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
   else if(g.art==='pose'&&r.park&&da&&(b.pt-=dt)<=0){b.pt=.3;inv('piep')?piep():glocke()}
   else if(g.art==='spinn'&&b.nib&&!b.z2&&da){b.z2=1;r.ruck=1.2}
