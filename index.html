@@ -73,6 +73,7 @@ h1,h2,h3{font-family:"Lilita One","Nunito Sans",sans-serif;font-weight:400;line-
   <div id="links">
     <button id="bWechsel" hidden>Andere Rute</button>
     <button id="bAblegen" hidden>Rute ablegen</button>
+    <button id="bHuette" hidden>In die Hütte</button>
     <button id="bFutter" hidden>Anfüttern</button>
     <button id="bEin" hidden>Einholen</button>
     <button id="bKapp" hidden>Schnur kappen</button>
@@ -249,7 +250,7 @@ piep:it('bau','Elektronischer Bissanzeiger',45,{br:'halter'},'Piept, wenn es an 
 box:it('bau','Große Kühlbox',55,{},'20 kg statt 8 kg Fisch.'),
 echo:it('bau','Echolot',129,{},'Zeigt Tiefe, Grund, Köder und Fische auf einem eigenen Bildschirm.'),
 boot:it('bau','Ruderboot',290,{},'Bringt dich zum tiefen Loch.'),
-huette:it('bau','Angelhütte',480,{},'Nachtangeln bis 2 Uhr. Die beste Zeit für Aal und Zander.')};
+huette:it('bau','Angelhütte',480,{},'Die ganze Nacht durchangeln oder schlafen, während die Ruten draußen liegen.')};
 /* ---------- Version 2.0: Fluss ---------- */
 // ko = alle toten Köderfische, raub = Räuber ("Tock!"), lim = Fangmenge pro Tag nach Johns Gewässerordnung
 Object.assign(F,{
@@ -303,7 +304,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='2.7';
+let S;const VERSION='2.9';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const leiNeu=()=>({ko:0,kn:0,dO:0,dN:0,kg:0,me:{},vl:{},ve:[]});
 const neu=()=>({v:1,tech:{so:true,sym:true,gross:false,fein:true,pl:1},lei:leiNeu(),id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},orte:{},heute:{},auf:[],aufN:0,stat:{n:0,tage:1}});
@@ -320,7 +321,7 @@ self.claude?.hot?.snapshot?.(()=>{save();return{}});
 const inv=i=>S.inv[i]||0,take=(i,n=1)=>{S.inv[i]=Math.max(0,inv(i)-n)};
 const datum=()=>new Date(2027,4,1+S.tag*7+(S.vers||0)),monat=()=>datum().getMonth()+1,stunde=()=>S.min/60,datS=()=>datum().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'});
 const sonneAuf=()=>6.5+1.8*Math.cos((monat()-.5)/12*TAU),sonneUnter=()=>19-2.8*Math.cos((monat()-.5)/12*TAU);
-const ende=()=>inv('huette')?1560:1380;
+const ende=()=>inv('huette')?1440+Math.max(300,Math.floor((sonneAuf()-.8)*60/5)*5):1380;
 const neuesWetter=()=>{const m=monat(),r=Math.random();S.wet=r<.34?'sonne':r<.6?'wolke':r<.76?'regen':r<(m>8||m<5?.9:.83)?'nebel':'wind'};
 const preise=()=>{for(const f in F)S.pf[f]=rnd(.82,1.25)};
 for(const f in F)if(!S.pf[f])S.pf[f]=rnd(.82,1.25);
@@ -583,7 +584,7 @@ const setOrt=()=>{const o=S.ort,bo=(x,z,a)=>{eye.set(x,1.75,z);basis.th=a;bootG.
  else if(o==='muend'){const th=.445,q=R(th)+.9,x=Math.cos(th)*q,z=Math.sin(th)*q,zr=R(TM)+5,a=TM+.03;eye.set(x,2.7,z);basis.th=Math.atan2(Math.cos(a)*zr-x,-(Math.sin(a)*zr-z))}
  else if(istFl()){eye.set(0,o==='ober'?2.3:2.7,FL[o].hw+.7);basis.th=o==='ober'?-.22:.42}
  else{const th=TH[o],r=R(th)+(o==='steg'?-8.6:.9);eye.set(Math.cos(th)*r,o==='steg'?2.75:o==='schilf'?2.6:2.5,Math.sin(th)*r);basis.th=Math.atan2(-Math.cos(th),Math.sin(th))}
- dP.forEach(p=>p.l=0);blick=yaw=0};
+ dP.forEach(p=>p.l=0);blick=yaw=0;huWo()};
 const vorw=(a)=>V(Math.sin(a),0,-Math.cos(a));
 
 // Fischkörper für den Drill: gewölbter Rumpf plus Flossenebene, beide mit der gezeichneten Textur
@@ -729,7 +730,7 @@ const pruef=(i)=>{const g=rg(i),o=[],r=A[g.rute],w=wurfG(g),f=(id,n)=>{if(!inv(i
  return o};
 
 /* ================= MELDUNGEN ================= */
-const MERK=[['Schnurbruch','drill','Merke: Bremse auf ein Drittel bis die Hälfte der Tragkraft stellen, dann gibt sie rechtzeitig Schnur.'],['Ausgeschlitzt','drill','Merke: Ein kleiner Haken hält nur sanften Druck aus.'],['Schnur war schlaff','drill','Merke: Rute oben lassen und lose Schnur sofort aufkurbeln.'],['Verpasst','fuehr','Merke: Eine straffe Schnur überträgt den Anhieb besser.'],['Zu früh','fuehr','Merke: Erst anschlagen, wenn er stetig abzieht.'],['Hänger!','fuehr','Merke: Am Grund lieber zupfen als durchkurbeln.']];
+const MERK=[['Schnurbruch','drill','Merke: Bremse auf ein Drittel bis die Hälfte der Tragkraft stellen, dann gibt sie rechtzeitig Schnur.'],['Ausgeschlitzt','drill','Merke: Ein kleiner Haken hält nur sanften Druck aus.'],['Schnur war schlaff','drill','Merke: Rute oben lassen und lose Schnur sofort aufkurbeln.'],['Verpasst. Die Schnur','fuehr','Merke: Nach dem Wurf die lose Schnur aufkurbeln.'],['Zu früh','fuehr','Merke: Erst anschlagen, wenn er stetig abzieht.'],['Hänger!','fuehr','Merke: Am Grund lieber zupfen als durchkurbeln.']];
 let tT;const sag=(s,d=3.2)=>{const mk=MERK.find(q=>s.startsWith(q[0])&&S.h[q[1]]);if(mk){s+=' '+mk[2];d+=3.5}const e=$('toast');e.textContent=s;e.classList.add('an');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('an'),d*1000)};
 const lehr=(k,s,d=6)=>{if(S.seen[k])return;S.seen[k]=1;sag(s,d);save()};
 
@@ -765,7 +766,7 @@ const posBew=b=>{ // Posenbild je Fischart: ab = nach unten, kipp = Umlegen, zie
 const koederWeg=(r,p=.6)=>{if(arg0(r).art!=='spinn'&&Math.random()<p)r.koe=false};
 const arg0=r=>S.rigs[ruten.indexOf(r)];
 
-const auswerfen=(kraft,win)=>{const r=ak(),g=arg(),bad=pruef(akt).filter(x=>x[0]);if(bad.length){sag(bad[0][1]);return}
+const auswerfen=(kraft,win)=>{const r=ak(),g=arg();r.loc=g.art==='grund'?1.6:0;const bad=pruef(akt).filter(x=>x[0]);if(bad.length){sag(bad[0][1]);return}
  const ru=A[g.rute],w=wurfG(g);let ef=w<ru.a?.35+.65*w/ru.a:w<=ru.b?1:.85;
  if(w>ru.b*1.15&&Math.random()<(w/ru.b-1)*.5*kraft){rausch(3000,.12,.5);verlust(r,'Beim Wurf gerissen. Das Gewicht war zu viel für die Rute.',1);return}
  const mx=(ru.len*12+4)*ef*clamp(Math.sqrt(w/20),.55,1.35)*Math.pow(.25/A[g.schnur].d,.22)*(S.wet==='wind'?.88:1);
@@ -780,11 +781,11 @@ const eingeholt=r=>{const g=arg0(r);if(r.st==='wasser'&&g.art!=='spinn'){if(r.ko
 const anhieb=(r,st)=>{const g=arg0(r),b=r.biss;
  if(r.st==='haenger'){r.T+=1.5;rausch(260,.1,.3);if(Math.random()<.3){r.st='wasser';sag('Der Hänger ist gelöst!')}else sag('Hängt noch fest. Noch mal, oder Schnur kappen.',1.8);return}
  if(r.st!=='wasser')return;
- if(!b){if(g.art!=='spinn'){r.L=Math.max(2.5,r.L-.7);r.bz=6}return}
- const da=b.t>=b.nib;let p=g.art==='spinn'?.86:da?.9:.22;const f=F[b.sp];
+ if(!b){if(g.art!=='spinn'){r.loc=0;r.L=Math.max(2.5,r.L-.7);r.bz=6}return}
+ const da=b.t>=b.nib;let p=g.art==='spinn'?.86:da?.9:.22;const f=F[b.sp];if(b.sitzt){r.biss=null;haken(r,b);r.fi.st=.5;return}
  if(g.art!=='spinn'){const h=A[g.haken],k=A[g.koeder];p*=h.i<k.lo?.55:1;p*=.6+.4*bell(h.i,f.hk,1.7);if(g.art==='pose'&&g.schrot/A[g.pose].g<.7)p*=.8}
- if(A[g.schnur].gef)p*=1.06;p*=A[g.rute].s>1?1.05:1;if((b.sp==='hec'||b.sp==='zan')&&A[g.rute].K<1.15)p*=.82;
- if(g.art!=='spinn')merkK(da?1:0);r.biss=null;if(Math.random()<p)haken(r,b);else{sag(da?'Verpasst. Der Haken hat nicht gefasst.':'Zu früh! Er hat nur gezupft.');koederWeg(r);r.bz=rnd(6,14);rausch(500,.1,.2)}};
+ const lose=g.art==='grund'&&!b.pk?clamp((r.loc||0)/1.2):0;if(g.art==='grund')p*=1.05-.3*lose;if(A[g.schnur].gef)p*=1.06;p*=A[g.rute].s>1?1.05:1;if((b.sp==='hec'||b.sp==='zan')&&A[g.rute].K<1.15)p*=.82;
+ if(g.art!=='spinn')merkK(da?1:0);r.biss=null;if(Math.random()<p)haken(r,b);else{sag(da?lose>.4?'Verpasst. Die Schnur hing durch, der Anhieb kam nicht an.':g.art!=='spinn'&&Math.abs(A[g.haken].i-f.hk)>1.3?'Verpasst. Die Hakengröße passte nicht zum Maul.':'Verpasst. Pech, der Haken hat nicht gefasst.':'Zu früh! Er hat nur gezupft.');koederWeg(r);r.bz=rnd(6,14);rausch(500,.1,.2)}};
 const haken=(r,b)=>{r.ohne=0;r.fs=null;r.park0=r.park;r.st='drill';r.fi={...b,st:1,run:1.5,rt:0,lat:rnd(-1,1),cov:0,fest:0,sl:0,zeit:0,F0:Math.pow(b.kg,.7)*F[b.sp].kraft*(b.riese?1.15:1),flucht:0};r.fi.vol=1/(1+Math.min(b.kg,8)*.24+Math.max(0,b.kg-8)*.1);r.frei=false;r.L=Math.hypot(r.x-r.m.tip.x,r.z-r.m.tip.z)+.2;r.lift=Math.max(r.lift,.35);
  platsch(clamp(b.kg/4,.2,1));ring(r.x,r.z,1);if(!r.park)spuer(3);lehr('drill','Fisch dran! Rute oben halten, kurbeln, wenn er ruht. Flieht er, lass die Bremse arbeiten.',7)};
 
@@ -813,7 +814,7 @@ const drill=(r,g,dt)=>{const f=r.fi,tip=r.m.tip,ro=A[g.rolle],K=A[g.rute].K*(A[g
   if(la.ro&&Math.random()<dt*HC*Math.min(2.5,la.ro)*(T>g.bremse*.9?.2+1.6*g.bremse/ro.max:.3))return verlust(r,'Schnurbruch! Die Bremse der kleinen Rolle hat geruckt. Für so einen Fisch brauchst du eine bessere.')}
  const S0=trag(g);if(T>S0){f.ov=(f.ov||0)+dt;if(f.ov>.12){rausch(3500,.12,.6);return verlust(r,'Schnurbruch! Die Bremse war zu fest für '+nf(S0,1)+' kg Tragkraft.',A[g.vor]?.kg>A[g.schnur].kg&&g.art!=='spinn')}}else f.ov=0;f.mx=Math.max(f.mx||0,T/S0);
  const hh=g.art==='spinn'?(f.sp==='bar'?3.2:A[g.kunst].hh||12):A[g.haken].h;if(T>hh&&Math.random()<dt*1.5)return weg(r,'Ausgeschlitzt. Weniger Druck bei kleinem Haken!');
- if(T<.02*f.F0+.01){f.sl+=dt;f.slg=(f.slg||0)+dt;if(f.sl>1.4&&Math.random()<dt*.55)return weg(r,'Schnur war schlaff, der Haken ist raus.')}else f.sl=0;
+ if(T<.02*f.F0+.01){f.sl+=dt;f.slg=(f.slg||0)+dt;if(f.sl>1.4&&f.zeit>4&&Math.random()<dt*.55)return weg(r,'Schnur war schlaff, der Haken ist raus.')}else f.sl=0;
  if(f.sp==='hec'){const z=g.art==='spinn'?(g.svor?A[g.svor].zahn:.8):(A[g.vor].zahn??.8);if(z&&Math.random()<z*dt/14)return verlust(r,'Durchgebissen! Hechtzähne kennen keine Gnade. Stahlvorfach hilft.')}
  f.nah=D<3.4&&f.st<.34||!!f.nah&&D<5.2&&f.st<.45};
 const weg=(r,t)=>{if(r.st==='drill')merkV(t);r.st='wasser';r.fi=null;r.T=0;koederWeg(r,.9);r.bz=10;r.L=Math.hypot(r.x-r.m.tip.x,r.z-r.m.tip.z)+.3;sag(t,4)};
@@ -848,7 +849,7 @@ const simRute=(r,i,dt)=>{r.sv=0;const g=rg(i),tip=r.m.tip;r.ruck*=Math.exp(-dt*7
   if(r.vA>.06||r.gr>.1){const s=r.fs=r.fs||{n:0,ok:0,lang:0,schn:0,hoch:0,mono:0},j=l.typ==='jig',ok=j||l.typ==='pop'?r.q>.3:Math.abs(r.vA-l.v)<l.w*.75;s.n+=dt;r.gut=ok?(r.gut||0)+dt:0;merkK(ok?1:0,dt/10*(j&&!ok?.35:1));if(ok)s.ok+=dt;else if(j&&r.gr<.4)s.hoch+=dt;else if(j||l.typ==='pop')s.mono+=dt;else if(r.vA<l.v)s.lang+=dt;else s.schn+=dt}
   if(d-r.y<.08||inRosen(r.x,r.z)){const h=ORTE[S.ort].hang*(l.kraut?.25:1)*(inRosen(r.x,r.z)&&r.y<.4?4:1);if(v>.15&&Math.random()<h*.014*dt*(l.typ==='jig'?1:1.4))return haengt(r)}
  }else if(g.art==='pose'){const zi=Math.min(g.tiefe/100,d);r.y=Math.min(zi,r.y+dt*.5);if(v>.3)r.y=Math.max(.1,r.y-v*dt*.3);const wi=WET[S.wet].w*.03;if(zug<-.05||true){r.x+=Math.sin(S.tag*2.3)*wi*dt;r.z+=Math.cos(S.tag*2.3)*wi*dt;const D2=Math.hypot(r.x-tip.x,r.z-tip.z);if(D2>r.L)r.L=Math.min(D2,r.L+wi*dt)}}
- else r.y=Math.min(d,r.y+dt*1.6);
+ else{r.y=Math.min(d,r.y+dt*1.6);r.loc=Math.min(1.6,(r.loc||0)+dt*.0025*(1+WET[S.wet].w*2))}
  const b=r.biss;if(b){b.t+=dt;const da=b.t>=b.nib;if(r.park)b.pk=1;if(da&&!b.da){b.da=1;b.pt=.7;const k=bissArt(b.sp,g.art);if(!r.park){if(g.art!=='pose'){zeigBiss(k);spuerB(k);r.ruck=Math.max(r.ruck,{rums:1.9,ruck:1.3,tock:1,zupf:.5}[k])}else if(F[b.sp].raub)zeigBiss(k)}else if(inv('piep')){melde(i);spuerB('zupf')}}
   if(g.art==='grund'){b.pt-=dt;if(!da){if(b.pt<=0){r.ruck=rnd(.2,.5)*A[g.rute].s;b.pt=rnd(.25,.8);if(!r.park)spuer();else if(!inv('piep')||S.tech.fein)melde(i)}}else{const s=b.t-b.nib;r.ruck=Math.max(r.ruck,clamp(.3+s*.9)*(b.art==='heben'?-.35:1)*(.4+Math.min(1,b.kg/2)));if(b.pt<=0){b.pt=.22;if(!r.park&&(b.sz=(b.sz||0)+1)%2)spuer();if(r.park)melde(i);if(r.frei)klick()}if(r.frei){r.L+=dt*1.2;const a=vorw(basis.th);r.x+=a.x*dt*.9;r.z+=a.z*dt*.9}}}
   else if(g.art==='pose'&&r.park&&da&&(b.pt-=dt)<=0){b.pt=.3;melde(i)}
@@ -881,7 +882,7 @@ const loslassen=()=>{ptr=null;kp=null;hist.length=0;const r=ak();if(r){r.lade=0;
 // Kurbel
 let kw=0,kp=null,ka=0;const dial=$('dialW');
 const kurbeln=u=>{if(u<=0)return;const r=ak(),g=arg();kw+=u*TAU;klS+=u;audio();
- if(r.park||r.st==='bereit'||r.st==='flug')return;r.frei=false;const m=A[g.rolle].m*u;if((r.st==='drill'||r.st==='haenger')&&r.T>=g.bremse*.97)return;r.L=Math.max(1,r.L-m);r.brk=1.3};
+ if(r.park||r.st==='bereit'||r.st==='flug')return;r.frei=false;const m=A[g.rolle].m*u;if((r.st==='drill'||r.st==='haenger')&&r.T>=g.bremse*.97)return;if(r.st==='wasser'&&g.art==='grund'&&r.loc>0){r.loc=Math.max(0,r.loc-m);if(!r.loc)klick();return}r.L=Math.max(1,r.L-m);r.brk=1.3};
 const dw=e=>{const b=dial.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)};
 dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);kp=e.pointerId;ka=dw(e)});
 dial.addEventListener('pointermove',e=>{if(e.pointerId!==kp||offen)return;const w=dw(e),d=ad(w,ka);ka=w;kurbeln(Math.min(.25,Math.abs(d)/TAU))});
@@ -902,6 +903,7 @@ for(const b of document.querySelectorAll('#hud button,#uhr')){b.addEventListener
 $('bEin').onclick=()=>{const r=ak();r.ein=!r.ein};
 $('bKapp').onclick=()=>verlust(ak(),'Schnur gekappt. Der Köder bleibt im See.');
 $('bKescher').onclick=keschern;
+$('bHuette').onclick=()=>auf('huette');
 $('bFutter').onclick=()=>{if(!inv('futter'))return;take('futter');S.futter[S.ort]=Math.min(2,(S.futter[S.ort]||0)+.55);const r=ak(),a=vorw(basis.th),x=r.st==='wasser'?r.x:eye.x+a.x*14,z=r.st==='wasser'?r.z:eye.z+a.z*14;for(let i=0;i<4;i++)setTimeout(()=>{ring(x+rnd(-1,1),z+rnd(-1,1),.6);platsch(.25)},500+i*130);sag('Futter liegt. In ein paar Minuten kommen die Friedfische.');save()};
 $('bAblegen').onclick=()=>{const r=ak();r.park=!r.park;r.lift=r.ziel=r.side=r.zside=0;if(r.park&&A[arg().rolle].frei){r.frei=true;sag('Rute liegt im Halter, der Freilauf ist offen.')}else r.frei=false;hud()};
 $('bWechsel').onclick=()=>{const r=ak();if(r.st==='drill'){sag('Erst den Fisch landen!');return}if(r.st==='wasser'||r.st==='haenger'){r.park=true;if(A[arg().rolle].frei)r.frei=true}r.lift=r.ziel=r.side=r.zside=0;akt=1-akt;const n=ak();n.park=false;n.frei=false;setB();hud()};
@@ -916,7 +918,7 @@ const hud=()=>{const r=ak(),g=arg(),m=Math.floor(S.min/5)*5;txt('uhr',String(Mat
  txt('bremseL','Bremse '+nf(g.bremse,1)+(S.h.drill?' / '+nf(trag(g),1):'')+' kg'+(r.frei?' · Freilauf':''));$('hilfeB').setAttribute('aria-pressed',S.h.fuehr||S.h.drill||S.h.koeder);$('hmenu').querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-checked',!!S.h[b.dataset.h]));
  zeig('bWechsel',ruten.length>1);const o=ruten[1-akt];if(o){const al=o.st==='drill'||(o.biss&&o.biss.t>o.biss.nib);$('bWechsel').classList.toggle('alarm',!!al);txt('bWechsel',al?`Biss an Rute ${2-akt}!`:`Rute ${2-akt} nehmen (${MN[rg(1-akt).art]})`)}
  zeig('bAblegen',!!inv('halter')&&r.st==='wasser'&&g.art!=='spinn'||r.park);txt('bAblegen',r.park?'Rute aufnehmen':'Rute ablegen');$('bAblegen').classList.toggle('alarm',!!(r.park&&(r.st==='drill'||r.biss)));
- zeig('bFutter',inv('futter')>0&&r.st!=='drill');zeig('bEin',r.st==='wasser'&&!r.park);txt('bEin',r.ein?'Halt':'Einholen');zeig('bKapp',r.st==='haenger');txt('bKescher',r.fi&&r.fi.sp==='wel'&&r.fi.kg>10?'Wallergriff':inv('kescher')?'Keschern':'Mit Hand landen');zeig('bKescher',!!(r.fi&&r.fi.nah&&!r.park));
+ zeig('bHuette',!!inv('huette')&&dunkel()&&r.st!=='drill'&&!r.biss);zeig('bFutter',inv('futter')>0&&r.st!=='drill');zeig('bEin',r.st==='wasser'&&!r.park);txt('bEin',r.ein?'Halt':'Einholen');zeig('bKapp',r.st==='haenger');txt('bKescher',r.fi&&r.fi.sp==='wel'&&r.fi.kg>10?'Wallergriff':inv('kescher')?'Keschern':'Mit Hand landen');zeig('bKescher',!!(r.fi&&r.fi.nah&&!r.park));
  const we=r.st==='wasser',dr=r.st==='drill',sp=g.art==='spinn',zF=S.h.fuehr&&we&&!r.park,zD=S.h.drill&&dr&&!r.park,ec=!!inv('echo')&&S.tech.so;zeig('helfer',!!(zF||zD||ec));let pf='';
  if(zF||zD||ec){let a=null;if(zF)a=leitF(r,g);if(zD)a=leitD(r,g);const n=uT.value;if(a){if(!r.an||r.an[0]!==a[0]&&(n-r.anT>.5||/!/.test(a[0])||n<r.anT)){r.anT=n;r.an=a}else if(r.an[0]===a[0])r.an=a;a=r.an;pf=zD?a[2]||'':''}zeig('h2',!!a);zeig('h3',!!a);if(a){txt('h2',a[0]);txt('h3',a[1])}
   const l=A[g.kunst],ku=zF&&sp&&(l.typ==='kurbel'||l.typ==='blink');zeig('sicht',zF&&sp);$('helfer').classList.toggle('ohne',!(zF&&sp));if(zF&&sp)sicht(r,g);zeig('tempo',zD||ku);zeig('tl',zD||ku);
@@ -1145,7 +1147,7 @@ const zeilen=o=>o.map(([q,n,t])=>`<div class="ck k${q}"><b>${n}</b><span>${esc(t
 const warteTipp=r=>{const g=arg0(r);if(!r.koe)return'Lange kein Biss. Vermutlich ist der Haken blank: einholen und neu beködern.';if(g.art==='pose'&&g.schrot/A[g.pose].g<.7)return'Lange kein Biss. Deine Pose steht zu hoch, mehr Bleischrot macht sie empfindlicher.';const l=jetztHier().slice(0,2).map(q=>q[0]),f=F[l[0]],b=g.art==='spinn'?g.kunst:g.koeder,pool=g.art==='spinn'?f.lu:f.kd,bes=Object.entries(pool).sort((a,b)=>b[1]-a[1])[0];
  if(!bes)return`Hier steht gerade vor allem ${F[l[0]].n}. Mit Pose oder Grundmontage hast du bessere Karten.`;if((pool[b]||0)<bes[1]*.6)return`Hier ist gerade vor allem ${f.n} aktiv. Probier ${A[bes[0]].n}.`;if(g.art==='pose')return`${f.n} frisst hier so: ${LAY[f.lay]}`;return g.art==='spinn'?'Der Köder passt. Wechsle Richtung und Tiefe, Räuber stehen selten überall.':'Alles richtig. Etwas Grundfutter bringt die Fische zu dir.'};
 // Ansage für die Köderführung
-const leitF=(r,g)=>{if(g.art!=='spinn'){if(!r.biss&&r.koe&&ORTE[S.ort].fl){if(g.art==='grund'&&r.rollt)return['Dein Blei rollt','Zu leicht für die Strömung. Schwereres Blei oder Krallenblei nehmen.'];if(g.art==='pose'&&!(g.tiefe/100>tiefeAt(r.x,r.z)+.1))return(r.hal||0)>.5?['Pose angehalten','Der Köder hebt sich vom Grund. Loslassen, dann treibt sie weiter.']:r.L>36?['Einholen und neu werfen','Die Pose ist weit abgetrieben. Wirf wieder stromauf.']:['Treiben lassen','Die Schnur läuft nach. So wirkt der Köder natürlich.']}if(r.biss)return r.biss.t<r.biss.nib?['Zupfer: noch warten','Er prüft den Köder erst.']:['Jetzt anschlagen!',g.art==='pose'?'Die Pose zieht weg oder legt sich um.':'Die Spitze zieht durch.'];if(!r.koe)return['Haken ist blank','Einholen und neu beködern.'];if(g.art==='pose'){const d=tiefeAt(r.x,r.z);if(g.tiefe/100>d+.1&&r.y>d-.2)return['Pose liegt flach','Das Blei liegt auf. Stelle etwa '+nf(d,1)+' m ein.'];return['Köder liegt gut',nf(Math.max(0,d-r.y),1)+' m über dem Grund.']}return['Köder liegt am Grund','Schnur straff halten, Spitze beobachten.']}
+const leitF=(r,g)=>{if(g.art!=='spinn'){if(!r.biss&&r.koe&&ORTE[S.ort].fl){if(g.art==='grund'&&r.rollt)return['Dein Blei rollt','Zu leicht für die Strömung. Schwereres Blei oder Krallenblei nehmen.'];if(g.art==='pose'&&!(g.tiefe/100>tiefeAt(r.x,r.z)+.1))return(r.hal||0)>.5?['Pose angehalten','Der Köder hebt sich vom Grund. Loslassen, dann treibt sie weiter.']:r.L>36?['Einholen und neu werfen','Die Pose ist weit abgetrieben. Wirf wieder stromauf.']:['Treiben lassen','Die Schnur läuft nach. So wirkt der Köder natürlich.']}if(r.biss)return r.biss.t<r.biss.nib?['Zupfer: noch warten','Er prüft den Köder erst.']:['Jetzt anschlagen!',g.art==='pose'?'Die Pose zieht weg oder legt sich um.':'Die Spitze zieht durch.'];if(!r.koe)return['Haken ist blank','Einholen und neu beködern.'];if(g.art==='pose'){const d=tiefeAt(r.x,r.z);if(g.tiefe/100>d+.1&&r.y>d-.2)return['Pose liegt flach','Das Blei liegt auf. Stelle etwa '+nf(d,1)+' m ein.'];return['Köder liegt gut',nf(Math.max(0,d-r.y),1)+' m über dem Grund.']}return r.loc>.3?['Lose Schnur aufkurbeln','Langsam kurbeln, bis sie nicht mehr durchhängt.']:['Schnur ist straff','Rute ruhig halten, Spitze beobachten.']}
  const l=A[g.kunst],d=tiefeAt(r.x,r.z);if(r.biss&&r.biss.t>=r.biss.nib)return['Biss! Anschlagen!','Schneller Wisch nach oben.'];
  if(l.typ==='jig'){if(r.y<d-.35&&r.lift<.15)return['Sinken lassen','Warte auf den Grund. Biss oft genau jetzt.'];if(r.lift>.2)return['Rute wieder senken','Den Köder an straffer Schnur absinken lassen.'];if((r.zug||0)<-.6)return['Schnur aufkurbeln','Bis sie wieder strafft.'];return['Rute zügig heben','Finger auf dem Wasser nach oben ziehen.']}
  if(l.typ==='pop'){const s=r.vt;if((r.zug||0)<-.8)return['Schnur aufkurbeln','Nur die lose Schnur, den Köder nicht ziehen.'];return s<1.3?['Pause','Bis die Ringe verlaufen sind.']:['Kurzer Schlag','Rute knapp nach oben ziehen und loslassen.']}
@@ -1167,12 +1169,12 @@ const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr',
  else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p><h3>So fühlen sich Bisse in der Hand an</h3><p class="leise">Beim Spinnfischen und auf Grund. Tippe zum Ausprobieren.</p>${Object.entries(BA).map(([k,v])=>`<div class="li"><div><b>${v[0]}</b><small>${v[1]}. ${v[2]}</small></div><button data-ba="${k}">Fühlen</button></div>`).join('')}`;inh.querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>{audio();spuerB(b.dataset.ba);zeigBiss(b.dataset.ba)});bissFilm($('film'),bisK)}
  const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v);on('q',v=>strK=v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
-const TABS=[['montage','Montage'],['john','Angel-John'],['orte','Plätze'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['auftr','Aufträge'],['album','Album'],['schule','Angelschule'],['tech','Technik'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
+const TABS=[['montage','Montage'],['john','Angel-John'],['orte','Plätze'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['auftr','Aufträge'],['huette','Angelhütte'],['album','Album'],['schule','Angelschule'],['tech','Technik'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
 const auf=t=>{if(!offen)$('toast').classList.remove('an');tab=t;modal=null;mi=akt;offen=true;loslassen();$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
 const kopf=(t,cl='')=>{$('titel').textContent=t;$('kgeld').textContent=eur(S.geld);pan.className=cl};
-const mal=(top)=>{const y=top?0:inh.scrollTop;$('tabs').hidden=!!modal;$('tabs').innerHTML=TABS.map(([i,n])=>`<button role="tab" data-t="${i}" aria-selected="${i===tab}">${n}</button>`).join('');fuss.innerHTML='';SEITE[tab]();inh.scrollTop=y;if(!modal){const f=pruef(akt).some(x=>x[0]);btn(f?'Schließen':'Weiter angeln',zu,'rot')}
+const mal=(top)=>{const y=top?0:inh.scrollTop;$('tabs').hidden=!!modal;$('tabs').innerHTML=TABS.filter(q=>q[0]!=='huette'||inv('huette')).map(([i,n])=>`<button role="tab" data-t="${i}" aria-selected="${i===tab}">${n}</button>`).join('');fuss.innerHTML='';SEITE[tab]();inh.scrollTop=y;if(!modal){const f=pruef(akt).some(x=>x[0]);btn(f?'Schließen':'Weiter angeln',zu,'rot')}
  if(top)$('tabs').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'})};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;mal(true)}};
 const chips=(feld,ids,leer)=>{const g=rg(mi);return`<div class="chips">${leer?`<button data-f="${feld}" data-v="" aria-pressed="${!g[feld]}">${leer}</button>`:''}${ids.map(i=>`<button data-f="${feld}" data-v="${i}" aria-pressed="${g[feld]===i}">${esc(A[i].n)}${['rute','rolle','schnur'].includes(A[i].k)?'':`<small>${inv(i)} Stück</small>`}</button>`).join('')||'<span class="leise">Nichts davon im Rucksack. Schau bei Angel-John vorbei.</span>'}</div>`};
@@ -1186,7 +1188,7 @@ const sl=(id,min,max,st,v,u)=>`<div class="sl"><input type="range" id="${id}" mi
 // Spielstand als Datei. Beim Laden wird jeder Wert geprüft, Unbekanntes fällt weg.
 const zahl=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,tx=(v,n=60)=>typeof v==='string'?v.slice(0,n):'',obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const standAus=roh=>{let j=JSON.parse(roh);if(['angel-john','angeln-am-see'].includes(obj(j).spiel))j=j.stand;if(obj(j).v!==1||!Array.isArray(j.rigs)||!j.rigs.length)throw Error('kein Spielstand');
- const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1560,300),ort:Object.hasOwn(ORTE,j.ort)?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,vib:j.vib!==false,laut:zahl(j.laut,0,100,70),mus:{an:obj(j.mus).an!==false,laut:zahl(obj(j.mus).laut,0,100,50),aus:(Array.isArray(obj(j.mus).aus)?j.mus.aus:[]).filter(k=>Object.hasOwn(KL.stuecke,k))},druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
+ const n=neu(),o={...n,vers:Math.round(zahl(j.vers,-1e6,1e6)),geld:zahl(j.geld,0,1e7,n.geld),tag:Math.floor(zahl(j.tag,0,1e5)),min:zahl(j.min,0,1980,300),ort:Object.hasOwn(ORTE,j.ort)?j.ort:'steg',wet:WET[j.wet]?j.wet:'sonne',ton:j.ton!==false,vib:j.vib!==false,laut:zahl(j.laut,0,100,70),mus:{an:obj(j.mus).an!==false,laut:zahl(obj(j.mus).laut,0,100,50),aus:(Array.isArray(obj(j.mus).aus)?j.mus.aus:[]).filter(k=>Object.hasOwn(KL.stuecke,k))},druck:zahl(j.druck,-1,1),kon:zahl(j.kon,0,2000)};
  o.inv={};for(const[k,v]of Object.entries(obj(j.inv)))if(Object.hasOwn(A,k))o.inv[k]=Math.floor(zahl(v,0,9999));if(ORTE[o.ort].boot&&!o.inv.boot)o.ort='steg';
  o.h=j.h?{fuehr:!!j.h.fuehr,drill:!!j.h.drill,koeder:!!j.h.koeder}:{fuehr:!!j.hilfe,drill:!!j.hilfe,koeder:!!j.hilfe};
  const ART={rute:'rute',rolle:'rolle',schnur:'schnur',pose:'pose',vor:'vor',haken:'haken',koeder:'koeder',blei:'blei',kunst:'kunst'};
@@ -1262,7 +1264,7 @@ const zeigBiss=k=>{const e=$('tock');e.textContent=BA[k][0];e.className=k;void e
 const techNeu=()=>({so:true,sym:true,gross:false,fein:true,pl:1});
 const piepR=i=>{ton(i?930:1320,.13,[.04,.1,.2][S.tech.pl],'square')},melde=i=>inv('piep')?piepR(i):glocke();
 // Im Halter bleibt mehr Zeit: Der Fisch spürt keinen Gegenzug, mit Freilauf am wenigsten
-const bissZeit=(b,g)=>b.pk?Math.max(b.tk*1.6,A[g.rolle].frei?7:5):b.tk;
+const bissZeit=(b,g)=>b.sitzt?1e9:b.pk?Math.max(b.tk*1.6,A[g.rolle].frei?7:5):b.tk;
 /* Echolot: zeigt, was wirklich am Platz steht, gewichtet nach Jahreszeit, Uhrzeit und Wetter */
 const soZ={e:[],b:[],t:0,wo:'',sum:0,lay:'',n:0};
 const soOrt=()=>{const r=ak();if(r.st==='wasser'||r.st==='drill'||r.st==='haenger')return[r.x,r.z,0];for(let D=18;D>3;D-=2){const a=vorw(basis.th+blick),x=eye.x+a.x*D,z=eye.z+a.z*D;if(tiefeAt(x,z)>.15)return[x,z,D]}return[eye.x,eye.z,0]};
@@ -1292,7 +1294,46 @@ const techSeite=()=>{kopf('Technik');const T=S.tech,sw=(k,a,b)=>`<div class="chi
 const MN={pose:'Pose',grund:'Grund',spinn:'Spinn'};
 // Schildchen an den Ruten, sobald es zwei gibt
 const schilder=()=>{const z=ruten.length>1&&laeuft&&!offen;for(let i=0;i<2;i++){const e=$('rs'+i),r=ruten[i];if(!z||!r||!r.m.st||r.st==='drill'&&i===akt&&!r.park){zeig('rs'+i,false);continue}const hand=i===akt&&!r.park,N=r.m.st.length,j=Math.floor(N*(hand?.5:.62))*RADN*3,p=V(r.m.pos[j],r.m.pos[j+1],r.m.pos[j+2]).project(cam);zeig('rs'+i,p.z<1);txt('rs'+i,`Rute ${i+1}: ${MN[rg(i).art]}`);e.classList.toggle('hand',hand);const W=cv.clientWidth,H=cv.clientHeight,hf=$('helfer'),x=clamp((p.x+1)/2*W+(hand?14:-50),6,W-112);let y=clamp((1-p.y)/2*H-12+(hand?0:i*30-15),60,H-40);if(!hf.hidden&&x<hf.offsetLeft+hf.offsetWidth+4&&y<hf.offsetTop+hf.offsetHeight+4){if(hand)y=Math.max(y,hf.offsetTop+hf.offsetHeight+5);else if(W>H&&H<430){zeig('rs'+i,false);continue}else y=hf.offsetTop+hf.offsetHeight+5}e.style.transform=`translate(${x}px,${y}px)`}};
-const SEITE={stat:statSeite,tech:techSeite,schule,
+/* ================= ANGELHÜTTE ================= */
+const huG=new T3.Group(),huL=[];welt.add(huG);huG.visible=false;
+(()=>{const m=c=>new T3.MeshLambertMaterial({color:c}),ho=m(0x8a5a34),hd=m(0x5f3c22),da=m(0x7d2f22),we=m(0xe9e2cf),st=m(0x77736b),q=(a,b,c,M,x,y,z,p=huG)=>{const o=new T3.Mesh(new T3.BoxGeometry(a,b,c),M);o.position.set(x,y,z);p.add(o);return o};
+ q(4.4,1.6,4.6,st,0,-.72,.3);q(3.6,2.3,3,ho,0,1.2,0);for(let i=1;i<6;i++)q(3.64,.04,3.04,hd,0,i*.4,0);
+ const gi=new T3.Shape();gi.moveTo(-1.8,0);gi.lineTo(1.8,0);gi.lineTo(0,1.3);gi.closePath();const g=new T3.Mesh(new T3.ExtrudeGeometry(gi,{depth:3,bevelEnabled:false}),ho);g.position.set(0,2.34,-1.5);huG.add(g);
+ for(const s of[-1,1]){const d=q(2.55,.13,4.3,da,s*1.02,3.02,.35);d.rotation.z=-s*.626}
+ q(.5,1.2,.5,st,.95,3.5,-.7);q(.95,1.75,.08,hd,-.95,.95,1.52);q(.08,.08,.06,we,-.6,.95,1.58);
+ for(const x of[-1.7,1.7])q(.13,2.3,.13,hd,x,1.2,2.25);q(3.6,.13,.13,hd,0,2.35,2.25);q(1.2,.1,.4,hd,.75,.45,1.85);
+ const fe=new T3.MeshBasicMaterial({color:0x2b3b40});huL.push(fe);q(1.25,.95,.06,we,.7,1.35,1.5);for(const x of[.42,.98])for(const y of[1.14,1.56])q(.5,.37,.06,fe,x,y,1.53);
+ const la=new T3.MeshBasicMaterial({color:0x3a3a34});huL.push(la);q(.18,.26,.18,la,-.2,2.05,2.25);
+ const gl=new T3.Sprite(new T3.SpriteMaterial({map:spTex(64,64,(x,w,h)=>{const r=x.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'rgba(255,190,90,.85)');r.addColorStop(.35,'rgba(255,160,60,.28)');r.addColorStop(1,'rgba(255,150,50,0)');x.fillStyle=r;x.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:T3.AdditiveBlending,fog:false}));gl.position.set(.6,1.4,2.3);gl.scale.set(6,5,1);huG.add(gl);huL.gl=gl})();
+const huPl={},huWo=()=>{const o=S.ort;huG.visible=!!inv('huette');if(!huG.visible)return;if(!huPl[o]){welt.updateMatrixWorld(true);const bo=[];welt.traverse(m=>{if(m.material!==mBoden)return;for(let p=m;p;p=p.parent)if(!p.visible)return;bo.push(m)});const rc=new T3.Raycaster();let best=null;
+  for(let D=9;D<150&&!best;D+=2)for(const a of[-.5,.5,-.4,.4,-.62,.62,-.75,.75,-.9,.9,-1.02,1.02,-1.14,1.14]){const v=vorw(basis.th+a),x=eye.x+v.x*D,z=eye.z+v.z*D,ty=[[0,0],[2.6,0],[-2.6,0],[0,2.6],[0,-2.6]].map(([i,j])=>{if(tiefeAt(x+i,z+j)>.03)return-9;rc.set(V(x+i,60,z+j),V(0,-1,0));const h=rc.intersectObjects(bo,false)[0];return h?h.point.y:-9}),lo=Math.min(...ty),hi=Math.max(...ty);if(lo>.2&&hi-lo<1.5){best=[x,lo+.35*(hi-lo),z,D];break}}
+  huPl[o]=best||[eye.x+40,1,eye.z+40,60]}
+ const p=huPl[o];huG.position.set(p[0],p[1]+.12,p[2]);huG.rotation.y=Math.atan2(eye.x-p[0],eye.z-p[2])+.28;huG.scale.setScalar(p[3]>70?1.6:p[3]>45?1.3:1)};
+const huLicht=()=>{if(!huG.visible)return;const an=clamp(.55-licht.n*1.6);huL[0].color.set(0x2b3b40).lerp(C(0xffc668),an);huL[1].color.set(0x3a3a34).lerp(C(0xffdc90),an);huL.gl.material.opacity=an*.9;huL.gl.visible=an>.02};
+// Dunkel genug zum Schlafen
+const dunkel=()=>{const h=stunde()%24;return h>=21||h<4.5||licht()<.12},frueh=()=>Math.max(300,Math.floor((sonneAuf()-.8)*60/5)*5);
+// Nach durchwachter Nacht ist wirklich nur ein Tag vergangen, nicht eine Woche
+const morgen=()=>{S.vers=(S.vers||0)-(S.min<720?7:6);naechster()};
+let huB=null;
+const schlafen=()=>{if(ruten.some(r=>r.st==='drill')){sag('Erst den Fisch landen!');return zu()}const von=S.min,ziel=(von<720?0:1440)+frueh();
+ const piep=!!inv('piep'),aus=[],lauf=[];
+ ruten.forEach((r,i)=>{const g=rg(i);if(r.st==='haenger'){aus[i]=['hing fest und liegt noch im Hindernis.',0];return}if(r.st!=='wasser'){aus[i]=['war nicht ausgelegt.',0];return}if(g.art==='spinn'){eingeholt(r);aus[i]=['Kunstköder fangen nur, wenn du sie führst. Eingeholt.',0];return}
+  r.park=true;r.ein=false;r.biss=null;if(!r.koe){aus[i]=['Ohne Köder beißt nichts.',0];return}aus[i]=['Der Köder liegt noch da. Kein Fisch in dieser Nacht.',0];lauf.push(i)});
+ // Beide Ruten laufen gleichzeitig durch die Nacht. Mit Bissanzeiger wirst du geweckt, bevor ein Fisch abreißen kann
+ let wach=null;for(let m=von+20;m<ziel-10&&wach===null&&lauf.length;m+=3)for(const i of[...lauf]){const r=ruten[i],g=rg(i);S.min=m;rolleBiss(r,g,3);const q=r.biss;r.biss=null;if(!q||!piep&&(q.riese||q.sp==='wel'&&q.kg>12&&trag(g)<20))continue;const u=Math.random(),fr=A[g.rolle].frei?.16:.12,weg=()=>lauf.splice(lauf.indexOf(i),1);
+  if(u<fr){if(!piep){const gr=Math.min(GUT[g.rute],GUT[g.rolle],trag(g)*2.2);if((q.sp==='hec'&&Math.random()<(A[g.vor].zahn||0)*.7)||q.kg>gr&&Math.random()<.7){S.min=von;verlust(r,'');aus[i]=['Ein schwerer Fisch hat in der Nacht die Schnur zerrissen.',0];weg();continue}}
+   r.biss={...q,t:0,nib:0,tk:9,pt:0,sitzt:1};aus[i]=['Da hängt ein Fisch! Nimm die Rute auf und schlage an.',1];weg();if(piep){wach=i;break}}
+  else if(u<fr+.18){r.koe=false;aus[i]=['Der Köder ist abgefressen.',0];weg()}}
+ if(wach!==null){const r=ruten[wach];for(const q of ruten)if(q!==r&&q.st==='wasser')q.park=true;akt=wach;r.park=false;r.frei=false;r.lift=r.ziel=r.side=r.zside=0;syncRuten();setB();huB={wach,b:ruten.map((q,i)=>['Rute '+(i+1),i===wach?aus[i][0].replace('Nimm die Rute auf und schlage an.','Schlage an und lande ihn.'):aus[i][0].replace('Kein Fisch in dieser Nacht.','Bisher kein Fisch.'),aus[i][1]])};audio();for(const t of[0,260,520,1000,1260,1520])setTimeout(()=>piepR(wach),t);spuerB('rums');save();auf('huette');return}
+ S.min=von;huB={b:ruten.map((q,i)=>['Rute '+(i+1),...aus[i]])};morgen();auf('huette')};
+const huettenSeite=()=>{kopf('Angelhütte');const d=dunkel(),n=ruten.filter((r,i)=>r.st==='wasser'&&rg(i).art!=='spinn').length,z=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+ if(huB){const{b,wach}=huB;huB=null;inh.innerHTML=(wach!==undefined?`<h3>Piep, piep! Biss an Rute ${wach+1}</h3><p>Es ist ${z(S.min)} Uhr. Der Bissanzeiger hat dich geweckt. Die Rute liegt schon in deiner Hand.</p>`:`<h3>Guten Morgen!</h3><p>${datS()}, ${z(S.min)} Uhr, ${WET[S.wet].n}. ${inv('piep')?'Du hast durchgeschlafen.':'Der Kaffee ist fertig.'}</p>`)+`${b.map(q=>`<div class="${q[2]?'ok':'li'}"><div><b>${q[0]}</b><p>${q[1]}</p></div></div>`).join('')}`;return}
+ inh.innerHTML=`<p>Mit der Hütte endet dein Angeltag nicht mehr am Abend. Du kannst die ganze Nacht durchangeln, bis der nächste Morgen beginnt.</p>
+ <h3>In der Hütte schlafen</h3><p>Lege vorher deine Ruten mit Pose oder Grundblei aus. Während du schläfst, kann ein Fisch beißen und sich selbst haken. Oder der Köder ist am Morgen abgefressen.</p><p>${inv('piep')?'<b>Dein Bissanzeiger weckt dich,</b> sobald ein Fisch hängt. Lande ihn gleich und leg dich danach wieder hin.':'Mit dem elektronischen Bissanzeiger wirst du bei einem Biss geweckt und kannst den Fisch sofort landen.'}</p>
+ <p><b>${n?n===1?'Eine Rute ist ausgelegt.':n+' Ruten sind ausgelegt.':'Zurzeit ist keine Rute ausgelegt.'}</b></p>${d?'<button class="gelb" id="huS">Schlafen bis zum Morgen</button>':'<p class="leise">Schlafen kannst du, sobald es dunkel ist, spätestens ab 21 Uhr.</p><button id="huA">Bis zur Abenddämmerung ausruhen</button>'}
+ <p class="leise" style="margin-top:14px">Nachts unterwegs: Aal, Zander und Wels, im Winter die Quappe. ${inv('piep')?'':'Ein schwerer Fisch kann ohne starkes Gerät über Nacht abreißen. '}In Wirklichkeit gehören ausgelegte Angeln beaufsichtigt. Schlafe deshalb nah bei den Ruten.</p>`;
+ const a=$('huS'),c=$('huA');if(a)a.onclick=schlafen;if(c)c.onclick=()=>{if(ruten.some(r=>r.st==='drill')){sag('Erst den Fisch landen!');return zu()}const m=Math.round((sonneUnter()*60-20)/5)*5;ruten.forEach(r=>{if(r.st==='haenger')verlust(r,'Schnur gekappt.');else if(r.st!=='bereit')eingeholt(r)});if(S.min<m)S.min=m;else S.min=Math.max(S.min,1260);zu();sag('Ausgeruht. Jetzt beginnt die beste Zeit.',4)}};
+const SEITE={huette:huettenSeite,stat:statSeite,tech:techSeite,schule,
 montage(){kopf('Montage');if(mi>=S.rigs.length)mi=0;const g=rg(mi),p=pruef(mi),r=ruten[mi],nass=r&&r.st!=='bereit';let h='';
  if(S.rigs.length>1)h+=`<div class="chips">${S.rigs.map((_,i)=>`<button data-r="${i}" aria-pressed="${i===mi}">Rute ${i+1}, ${i===akt&&!ruten[i]?.park?'in der Hand':'im Halter'}</button>`).join('')}</div>`;
  if(nass){inh.innerHTML=h+'<p>Die Montage liegt im Wasser. Hol sie erst ein, dann kannst du umbauen.</p>'+rigSVG(g).replace('<svg','<svg style="width:190px;border-radius:16px"');}
@@ -1329,7 +1370,7 @@ john(){kopf('Angel-John','john');const l=Object.values(A).filter(a=>a.k===kat&&a
  inh.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.min+=40;S.inv.wurm=inv('wurm')+8;for(const[i,n]of[['h12',5],['v14',5],['p4',1]])if(!inv(i)&&S.geld<8)S.inv[i]=n;save();sag('8 Rotwürmer gefunden. John legt dir fehlendes Kleinzeug dazu, wenn du knapp bist.',4);mal()});
  inh.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const a=A[b.dataset.b];if(S.geld<a.p)return;S.geld-=a.p;S.inv[a.id]=inv(a.id)+(a.st||1);ton(900,.08,.08);ton(1350,.16,.08,'sine',0,.08);
   if(a.id==='rute2'){const n={...rig0(),art:'grund'};n.rute=Object.keys(A).find(i=>A[i].k==='rute'&&inv(i)>S.rigs.filter(q=>q.rute===i).length)||'r0';n.rolle=Object.keys(A).find(i=>A[i].k==='rolle'&&inv(i)>S.rigs.filter(q=>q.rolle===i).length)||'c0';S.rigs.push(n);syncRuten();sag('Rute 2 kannst du jetzt unter Montage aufbauen. Du brauchst dafür eine eigene Rute und Rolle.',6)}
-  save();mal()})},
+  if(a.id==='huette'){huWo();sag('Deine Angelhütte steht! Dreh dich am Platz zur Seite, dann siehst du sie.',6)}save();mal()})},
 markt(){const ta=modal==='tag';kopf(ta?'Feierabend am Fischmarkt':'Fischmarkt','markt');const P=f=>f.kg*F[f.sp].preis*S.pf[f.sp]*(f.tag<S.tag?.6:1),gut=S.box.filter(f=>!verboten(f)),sum=gut.reduce((a,f)=>a+P(f),0);
  inh.innerHTML=(S.box.length?S.box.map((f,i)=>`<div class="li f">${fischIMG(f.sp)}<div><b>${F[f.sp].n}</b><small>${nf(f.cm,1)} cm, ${kg(f.kg)}${f.tag<S.tag?', von letzter Woche':''}${verboten(f)?f.zv?', über der Tagesmenge: unverkäuflich':', durfte nicht mit: unverkäuflich':''}</small></div>${verboten(f)?`<button data-w="${i}">Weg damit</button>`:`<button class="gelb" data-v="${i}">${eur(P(f))}</button>`}</div>`).join(''):'<p>Deine Kühlbox ist leer. Der Fischhändler winkt trotzdem freundlich.</p>')+`<h3>Preise heute</h3><table>${Object.keys(F).map(k=>`<tr><td>${F[k].n}</td><td>${eur(F[k].preis*S.pf[k])} je kg</td><td>${S.pf[k]>1.1?'gefragt':S.pf[k]<.9?'Überangebot':''}</td></tr>`).join('')}</table>`;
  inh.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const f=S.box.splice(+b.dataset.v,1)[0];S.geld+=Math.round(P(f)*100)/100;ton(1200,.1,.08);save();mal()});
@@ -1379,7 +1420,7 @@ const tagLicht=()=>{const h=stunde()%24,a=sonneAuf(),u=sonneUnter(),e=clamp(h>=a
  const ob=mx(1),ho=mx(2),sc=mx(3),lu=clamp(e*2+.5,.08,1),gr=C(0x9aa7aa).multiplyScalar(lu);ob.lerp(gr,grau*.75);ho.lerp(gr.clone().multiplyScalar(1.12),grau*.7);sc.multiplyScalar(1-grau*.85);
  skyU.oben.value.copy(ob);skyU.hor.value.copy(ho);skyU.sc.value.copy(sc).multiplyScalar(e<-.15?0:1);skyU.wolk.value=w==='sonne'?.32:w==='wind'?.6:w==='nebel'?.5:.95;skyU.nacht.value=clamp(-e*2.2);
  const az=Math.PI*((h-a)/(u-a)),sd=V(Math.cos(az),Math.max(.03,Math.sin(az)*.8),-.55).normalize();skyU.sonne.value.copy(sd);sun.position.copy(sd).multiplyScalar(100);if(e<-.1)sun.position.set(35,42,-80);sun.color.copy(e<-.1?C(0x9fb6d8):sc.clone().addScalar(.12));sun.intensity=lerp(p[4],q[4],t)*(1-grau*.5);hemi.intensity=lerp(p[5],q[5],t)+grau*.14*lu;hemi.color.copy(ho).lerp(C(0xffffff),.4);hemi.groundColor.set(0x4c5a48);
- const nb=w==='nebel'?clamp(1.1-Math.max(0,h-a-1)/4,.25,1):w==='regen'?.3:0;const mo=clamp(1-Math.abs(h-a)/1.8)*.35;scene.fog.color.copy(ho);scene.fog.near=lerp(70,4,Math.max(nb,mo*.8));scene.fog.far=lerp(420,75,nb)-mo*120;waU.fogC.value.copy(ho);waU.fogA.value.set(scene.fog.near,scene.fog.far);
+ const nb=w==='nebel'?clamp(1.1-Math.max(0,h-a-1)/4,.25,1):w==='regen'?.3:0;const mo=clamp(1-Math.abs(h-a)/1.8)*.35;scene.fog.color.copy(ho);scene.fog.near=lerp(70,4,Math.max(nb,mo*.8));scene.fog.far=lerp(420,75,nb)-mo*120;waU.fogC.value.copy(ho);waU.fogA.value.set(scene.fog.near,scene.fog.far);setTimeout(huLicht);
  waU.tief.value.set(0x1b4a4c).multiplyScalar(.12+.88*lu).lerp(ob,.12);waU.wi.value=lerp(waU.wi.value,WET[w].w,.02);waU.regen.value=w==='regen'?1:0;reg.visible=w==='regen';licht.n=e};
 
 /* ================= SCHLEIFE ================= */
@@ -1414,7 +1455,7 @@ const zeichneRute=(r,i,dt)=>{const g=rg(i),o=r.m,ru=A[g.rute],imH=r.park||i!==ak
    r.kip=lerp(r.kip||0,kip,Math.min(1,dt*7));const px=E.x+re.x*z*sk*.5,pz=E.z+re.z*z*sk*.5;o.pose.scale.setScalar(sk);o.pose.position.set(px,(y-.035)*sk+r.kip*.05*sk,pz);o.pose.rotation.set(Math.sin(t*1.3)*.05,0,r.kip*1.45*(r.biss?r.biss.dir:1));E.set(px,.02,pz)}
   else if(g.art==='spinn'&&r.y<.12){o.kk.visible=true;o.kk.scale.setScalar(Math.min(2.4,sk*.7));o.kk.position.set(r.x,-.01,r.z);o.kk.lookAt(o.tip.x,0,o.tip.z)}}
  const li=A[g.pose]?.licht;o.licht.visible=!!li;
- if(r.st==='wasser'||r.st==='haenger')hang=clamp(.5-r.T*6,.04,.5)*(g.art==='grund'?.35:1);if(r.st==='drill')hang=clamp(.8-r.T*4,0,.8);
+ if(r.st==='wasser'||r.st==='haenger')hang=clamp(.5-r.T*6,.04,.5)*(g.art==='grund'?.35:1)+(g.art==='grund'?(r.loc||0)*.75:0);if(r.st==='drill')hang=clamp(.8-r.T*4,0,.8);
  if(r.st==='bereit'&&g.art==='pose')E.y+=.12;
  for(let k=0;k<25;k++){const s=k/24;o.lp[k*3]=lerp(o.tip.x,E.x,s);o.lp[k*3+1]=Math.max(r.st==='bereit'?-9:.01,lerp(o.tip.y,E.y,s)-Math.sin(s*Math.PI)*hang*(r.st==='bereit'?0:1));o.lp[k*3+2]=lerp(o.tip.z,E.z,s)}
  o.line.geometry.attributes.position.needsUpdate=true;o.line.material.color.set(S.h.drill&&r.T>trag(g)*.8?0xff5030:A[g.schnur].gef?0xd8f07a:0xf4f7f2);o.line.material.opacity=.2+.5*clamp(licht.n+.6);};
@@ -1426,7 +1467,7 @@ const schritt=dt=>{uT.value+=dt;
   for(const o in S.futter)S.futter[o]=Math.max(0,S.futter[o]-dt*.004);
   ruten.forEach((r,i)=>simRute(r,i,dt));soTick(dt);
   if(S.kon&&S.min>S.kon&&!ruten.some(r=>r.st==='drill'||r.biss)){S.kon=0;kontrolle()}
-  if(S.min>=ende()&&!ruten.some(r=>r.st==='drill')&&!offen){sag('Es wird spät. Feierabend!');feierabend()}
+  if(S.min>=ende()&&!ruten.some(r=>r.st==='drill')&&!offen){if(inv('huette')){if(!ruten.some(r=>r.biss))morgen()}else{sag('Es wird spät. Feierabend!');feierabend()}}if(inv('huette')&&S.min>=1380&&S.min-dt<1380)sag('23 Uhr. Dank deiner Angelhütte kannst du die Nacht durchangeln.',6);
   if((al-=dt)<0){al=15;if(Math.random()<.05)neuesWetter();save()}
   if((amb-=dt)<0){const e=licht.n;amb=rnd(1.5,6);if(e>-.2&&S.wet!=='regen')vogel();else if(e<-.2&&monat()>3&&monat()<9)frosch();if(Math.random()<.3){const a=vorw(basis.th+rnd(-.5,.5)),d=rnd(12,40);ring(eye.x+a.x*d,eye.z+a.z*d,rnd(.4,.9))}}}
  if(rolleT){const q=ak(),e=q&&q.ein&&q.st==='wasser'&&!offen;if(e)kw+=dt*12;const v=e?2:klS/dt;klS=0;klV+=(v-klV)*Math.min(1,dt*11);if(klV<.03||!laeuft)klV=0;rolleT.tempo(klV)}
