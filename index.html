@@ -303,7 +303,7 @@ const WET={sonne:{n:'sonnig',f:.85,w:.25},wolke:{n:'bewölkt',f:1.15,w:.45},rege
 /* ================= SPIELSTAND ================= */
 const KEY='angel-john-1';
 const rig0=()=>({rute:'r0',rolle:'c0',schnur:'s25',art:'pose',pose:'p4',schrot:3.5,tiefe:150,vor:'v14',haken:'h12',koeder:'made',blei:'b20',vlen:50,kunst:'spin',svor:'',bremse:1.5});
-let S;const VERSION='2.6';
+let S;const VERSION='2.7';
 const neuId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.random()*32|0]).join('');
 const leiNeu=()=>({ko:0,kn:0,dO:0,dN:0,kg:0,me:{},vl:{},ve:[]});
 const neu=()=>({v:1,tech:{so:true,sym:true,gross:false,fein:true,pl:1},lei:leiNeu(),id:neuId(),fern:{},geld:40,tag:0,min:300,ort:'steg',wet:'sonne',inv:{r0:1,c0:1,s25:1,p4:2,h12:10,h8:10,v14:10,v18:5,b20:2,made:20,mais:15,wurm:8,spin:2},rigs:[rig0()],box:[],buch:{},riesen:{},pf:{},h:{fuehr:true,drill:true,koeder:true},ton:true,vib:true,laut:70,mus:{an:true,laut:50,aus:[]},seen:{},futter:{},orte:{},heute:{},auf:[],aufN:0,stat:{n:0,tage:1}});
@@ -1095,7 +1095,7 @@ const FTXT={uke:'Lebt in großen Schwärmen an der Oberfläche. Kaum Fleisch, ab
 const LAY={b:'Direkt am Grund: Angeltiefe so einstellen, dass der Köder gerade aufliegt.',m:'Etwa auf zwei Dritteln der Wassertiefe.',o:'Flach, 0,3 bis 1 m unter der Oberfläche.'};
 const nam=l=>l.length>1?l.slice(0,-1).join(', ')+' oder '+l[l.length-1]:l[0]||'';
 const berater=(k,g)=>{const f=F[k],o=[],bo=Object.entries(f.spots).sort((a,b)=>b[1]-a[1]).find(q=>ortFrei(q[0]))||Object.entries(f.spots).sort((a,b)=>b[1]-a[1])[0],sp=f.spots[S.ort]||0,ak=aktiv(f,stunde()%24),se=f.sea[monat()-1],bait=g.art==='spinn'?g.kunst:g.koeder,val=i=>lockt(f,i)||f.lu[i]||0,al=[...Object.entries(f.kd),...Object.entries(f.lu)].filter(q=>q[1]>=.6).sort((a,b)=>b[1]-a[1]).map(q=>A[q[0]].n.split(',')[0]);
- o.push([sp>=.85?2:sp>=.4?1:0,'Platz',sp>=.85?`${ORTE[S.ort].n} passt.`:`Besser: ${ORTE[bo[0]].n}.`]);
+ const top=Object.entries(f.spots).sort((a,b)=>b[1]-a[1])[0],hier=S.ort===bo[0]&&sp>0;o.push([hier||sp>=.85?2:sp>=.4?1:0,'Platz',hier&&top[1]>sp?`${ORTE[S.ort].n} ist zurzeit dein bester Platz. Noch besser wäre: ${ORTE[top[0]].n}, noch nicht frei.`:hier||sp>=.85?`${ORTE[S.ort].n} passt.`:`Besser: ${ORTE[bo[0]].n}.`]);
  o.push([ak>=.62?2:ak>=.4?1:0,'Uhrzeit',(ak>=.62?'Gute Beißzeit. ':'Gerade träge. ')+'Am besten gegen '+nam(f.act.map(a=>Math.floor(a[0])+' Uhr'))+'.']);
  if(geschont(k))o.push([0,'Schonzeit',`${f.zt} Du musst ihn zurücksetzen.`]);o.push([se>=.8?2:se>=.4?1:0,'Jahreszeit',se>=.8?'Jetzt ist er aktiv.':'Zu dieser Jahreszeit frisst er weniger.']);
  o.push([val(bait)>=.6?2:val(bait)>=.3?1:0,'Köder',val(bait)>=.6?`Passt: ${A[bait].n}.`:`Nimm ${nam(al)}.`]);
@@ -1167,7 +1167,7 @@ const schule=()=>{kopf('Angelschule');const nav=`<div class="chips">${[['fuehr',
  else{inh.innerHTML=nav+fc(bisK,'b')+`<canvas id="film" style="max-width:460px"></canvas><p>${BISST[bisK]}</p><h3>So fühlen sich Bisse in der Hand an</h3><p class="leise">Beim Spinnfischen und auf Grund. Tippe zum Ausprobieren.</p>${Object.entries(BA).map(([k,v])=>`<div class="li"><div><b>${v[0]}</b><small>${v[1]}. ${v[2]}</small></div><button data-ba="${k}">Fühlen</button></div>`).join('')}`;inh.querySelectorAll('[data-ba]').forEach(b=>b.onclick=()=>{audio();spuerB(b.dataset.ba);zeigBiss(b.dataset.ba)});bissFilm($('film'),bisK)}
  const on=(a,f)=>inh.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{f(b.dataset[a]);mal(a==='s');if(a!=='s')($('film')||inh.querySelector('.gross')).scrollIntoView({block:'nearest'})});const z=inh.querySelector('.fz'),zb=z?.querySelector('[aria-pressed=true]');if(zb)z.scrollLeft=zb.offsetLeft-z.offsetLeft-z.clientWidth/2+zb.offsetWidth/2;on('s',v=>schT=v);on('l',v=>schK=v);on('z',v=>ziel=v);on('b',v=>bisK=v);on('g',v=>drG=+v);on('q',v=>strK=v)};
 const pan=$('pan'),inh=$('inh'),fuss=$('fuss');let tab='montage',kat='rute',mi=0,modal=null;
-const TABS=[['montage','Montage'],['john','Angel-Shop'],['orte','Plätze'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['auftr','Aufträge'],['album','Album'],['schule','Angelschule'],['tech','Technik'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
+const TABS=[['montage','Montage'],['john','Angel-John'],['orte','Plätze'],['markt','Fischmarkt'],['buch','Fangbuch'],['stat','Statistik'],['auftr','Aufträge'],['album','Album'],['schule','Angelschule'],['tech','Technik'],['regeln','Regeln'],['zeit','Zeit'],['ton','Ton'],['mehr','Mehr']];
 const auf=t=>{if(!offen)$('toast').classList.remove('an');tab=t;modal=null;mi=akt;offen=true;loslassen();$('ov').hidden=false;mal(true)};
 const zu=()=>{if(modal==='tag')return naechster();if(modal==='fang')return;const b=pruef(akt).filter(x=>x[0]);$('ov').hidden=true;offen=false;modal=null;syncRuten();setB();hud();save();if(b.length)sag(b[0][1],4)};
 const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;fuss.append(b);return b};
